@@ -19,11 +19,17 @@ The merged CRAFT rows combine the earlier successes with targeted retries on 219
 
 CrossProbe Flash uses an automatic replacement matcher. The TensorFlow → PyTorch BERT matcher failed the semantic quality check and its result serves as a diagnostic. TensorScope and XAMT use implementations of the published mechanisms adapted to the same frozen source cases. The migration runs used TensorFlow 2.20.0 and PyTorch 2.7.1 on CPU. The per-case CSVs use 0/1 flags for S and P.
 
-- TensorFlow → PyTorch [per-case results](results/tensorflow2pytorch/case_results.csv) and [summary](results/tensorflow2pytorch/summary.json)
-- PyTorch → TensorFlow [per-case results](results/pytorch2tensorflow/case_results.csv) and [summary](results/pytorch2tensorflow/summary.json)
+## Results by comparison
+
+| Comparison | TensorFlow → PyTorch | PyTorch → TensorFlow |
+| --- | --- | --- |
+| CRAFT vs CrossProbe | [Results](craft_vs_crossprobe/tensorflow2pytorch/results/) | [Results](craft_vs_crossprobe/pytorch2tensorflow/results/) |
+| CRAFT vs Gandalf | [Results](craft_vs_gandalf/tensorflow2pytorch/results/) | [Experiment status](craft_vs_gandalf/pytorch2tensorflow/results/README.md) |
+| CRAFT vs TensorScope | [Results](craft_vs_tensorscope/tensorflow2pytorch/results/) | [Results](craft_vs_tensorscope/pytorch2tensorflow/results/) |
+| CRAFT vs XAMT | [Results](craft_vs_xamt/tensorflow2pytorch/results/) | [Results](craft_vs_xamt/pytorch2tensorflow/results/) |
 
 ## Gandalf fixed-suite comparison
 
-CRAFT and the Gandalf TensorFlow/PyTorch components processed 45 frozen tasks covering 23 operator classes over ten runs per method. End-to-end numerical agreement with the reference was 370/450 (82.22%) for initial CRAFT, 411/450 (91.33%) for repaired CRAFT, and 410/450 (91.11%) for Gandalf components. The 95% paired run interval for the repaired CRAFT minus Gandalf difference was −0.89 to +1.33 percentage points. This experiment evaluates the fixed-suite processing flow. [Frozen tasks](data/gandalf/manifest.json) · [Per-case results](results/gandalf/case_results.csv) · [Analysis](results/gandalf/statistics.json)
+CRAFT and the Gandalf TensorFlow/PyTorch components processed 45 frozen tasks covering 23 operator classes over ten runs per method. End-to-end numerical agreement with the reference was 370/450 (82.22%) for initial CRAFT, 411/450 (91.33%) for repaired CRAFT, and 410/450 (91.11%) for Gandalf components. The 95% paired run interval for the repaired CRAFT minus Gandalf difference was −0.89 to +1.33 percentage points. This experiment evaluates the fixed-suite processing flow. [Frozen tasks](data/gandalf/manifest.json) · [Per-case results](craft_vs_gandalf/tensorflow2pytorch/results/case_results.csv) · [Analysis](craft_vs_gandalf/tensorflow2pytorch/results/statistics.json)
 
-[Outcome metrics](results/gandalf/main_outcomes.md) · [Coverage](results/gandalf/fixed_coverage.md) · [Processing cost](results/gandalf/processing_cost.md) · [Failure counts](results/gandalf/failure_counts.md)
+[Outcome metrics](craft_vs_gandalf/tensorflow2pytorch/results/main_outcomes.md) · [Coverage](craft_vs_gandalf/tensorflow2pytorch/results/fixed_coverage.md) · [Processing cost](craft_vs_gandalf/tensorflow2pytorch/results/processing_cost.md) · [Failure counts](craft_vs_gandalf/tensorflow2pytorch/results/failure_counts.md)
