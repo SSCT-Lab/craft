@@ -4,6 +4,9 @@ from __future__ import annotations
 import inspect
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 
 import numpy as np
 
@@ -43,7 +46,16 @@ def runtime_record(root, api):
 def prepare_docs(apis):
     import torch
 
-    docs = read(DOCS)
+    if DOCS.is_file():
+        docs, parent_sha = read(DOCS), sha(DOCS)
+    else:
+        collector = CP_FORWARD / 'code' / 'alignment.py'
+        seeds = CP_FORWARD.parents[1] / 'data' / 'tensorflow' / 'tf_test_cases.json'
+        with tempfile.TemporaryDirectory(prefix='craft-api-docs-') as workspace:
+            collected = Path(workspace) / 'public_docs.json'
+            subprocess.run([sys.executable, '-B', '-X', 'utf8', str(collector), 'collect',
+                            '--tf-apis', str(seeds), '--output', str(collected)], check=True)
+            docs, parent_sha = read(collected), sha(collected)
     supplied = []
     for api in sorted(set(apis)):
         if api not in docs['apis']:
@@ -51,7 +63,7 @@ def prepare_docs(apis):
             if record:
                 docs['apis'][api] = record
                 supplied.append(api)
-    docs.update(parent_documentation_sha256=sha(DOCS), runtime_supplemented_pytorch_apis=supplied)
+    docs.update(parent_documentation_sha256=parent_sha, runtime_supplemented_pytorch_apis=supplied)
     return docs
 
 
