@@ -1,5 +1,7 @@
 # CRAFT baseline results and source datasets
 
+[Baseline reproduction code and run instructions](code/README.md)
+
 ## Fixed-source migration
 
 The TensorFlow → PyTorch comparison uses 805 source-executable cases from 1,053 TensorFlow seeds. The PyTorch → TensorFlow comparison uses 700 source-executable cases from 988 sampled FreeFuzz candidates. Within each direction, all methods receive the same case IDs and frozen inputs. [Source datasets and fixture layout](data/README.md)
