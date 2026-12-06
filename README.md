@@ -125,6 +125,22 @@ python ms_pd_test_1/analyze_results_with_samples.py
 - **Documentation Processing**: BeautifulSoup, Requests
 - **Data Analysis**: Pandas, NumPy
 
+## Testing Baselines
+
+The [baseline reproduction integration](baselines/README.md) tracks pinned DLLens,
+Gandalf, and MirrorFuzz artifacts, server configuration, import probes, and
+evidence-aware evaluation. Run `python3 -m baselines doctor` to inspect blockers
+and `python3 -m baselines report` to refresh the
+[comparison report](baselines/reports/comparison.md). The separate
+[700-case PyTorch → TensorFlow experiment](baselines/FIXED700.md) uses the newly
+published frozen source dataset; its [execution and agent-review results](baselines/reports/fixed700/comparison.md)
+identify local adaptations, first attempts, feedback, and uncertain judgments.
+Full original fuzzing still has source/data gaps. Historical results remain
+separate, and equal total cost is not inferred from a shared model or case set.
+
+Locally implemented paper components and the MirrorFuzz cache pipeline are
+documented separately in [implementation differences](baselines/REIMPLEMENTATION.md).
+
 ## Contributing
 
 Issues and Pull Requests are welcome.

@@ -9,7 +9,9 @@ The original framework tests and historical baseline results remain separate.
 ## Git contents and release assets
 
 Git stores the code, documentation, dependency/source locks, structured results,
-review decisions, and manifests. The five compressed evidence archives are
+review decisions, and manifests. Per-program review materials are kept in the
+intent-review archive rather than duplicated in Git; some of those JSON files
+embed upstream operator source. The five compressed evidence archives are
 excluded from Git to avoid growing repository history with large binary updates.
 `release_assets.json` records each archive's unique asset name, byte count,
 SHA256, verification manifest, and expected repository-relative location.
@@ -23,7 +25,8 @@ Do not label an incomplete release as containing all reproducibility evidence.
 The intent-review archive contains 47 Gandalf source files and 32 PyTorch,
 TensorFlow, or Keras source files used in the original review. Gandalf's pinned
 repository did not identify a redistribution license. Review the redistribution
-terms and required notices before publishing that archive. An alternative is a
+terms and required notices before publishing that archive, including the source
+embedded in its review-material JSON files. An alternative is a
 separately labeled derived bundle that retrieves third-party files from pinned
 upstream sources and verifies their hashes. Keep the original archive and its
 manifest unchanged; a derived bundle needs its own manifest and checksum.

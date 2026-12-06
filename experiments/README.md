@@ -26,12 +26,32 @@ CrossProbe Flash uses an automatic replacement matcher. The TensorFlow → PyTor
 | Comparison | TensorFlow → PyTorch | PyTorch → TensorFlow |
 | --- | --- | --- |
 | CRAFT vs CrossProbe | [Results](craft_vs_crossprobe/tensorflow2pytorch/results/) | [Results](craft_vs_crossprobe/pytorch2tensorflow/results/) |
-| CRAFT vs Gandalf | [Results](craft_vs_gandalf/tensorflow2pytorch/results/) | [Experiment status](craft_vs_gandalf/pytorch2tensorflow/results/README.md) |
+| CRAFT vs Gandalf | [Fixed-suite results](craft_vs_gandalf/tensorflow2pytorch/results/) | [Local migration results](craft_vs_gandalf/pytorch2tensorflow/results/README.md) |
 | CRAFT vs TensorScope | [Results](craft_vs_tensorscope/tensorflow2pytorch/results/) | [Results](craft_vs_tensorscope/pytorch2tensorflow/results/) |
 | CRAFT vs XAMT | [Results](craft_vs_xamt/tensorflow2pytorch/results/) | [Results](craft_vs_xamt/pytorch2tensorflow/results/) |
+| CRAFT vs DLLens adaptation | Not run | [Local migration results](craft_vs_dllens/pytorch2tensorflow/results/) |
+| CRAFT vs MirrorFuzz adaptation | Not run | [Local migration results](craft_vs_mirrorfuzz/pytorch2tensorflow/results/) |
 
 ## Gandalf fixed-suite comparison
 
 CRAFT and the Gandalf TensorFlow/PyTorch components processed 45 frozen tasks covering 23 operator classes over ten runs per method. End-to-end numerical agreement with the reference was 370/450 (82.22%) for initial CRAFT, 411/450 (91.33%) for repaired CRAFT, and 410/450 (91.11%) for Gandalf components. The 95% paired run interval for the repaired CRAFT minus Gandalf difference was −0.89 to +1.33 percentage points. This experiment evaluates the fixed-suite processing flow. [Frozen tasks](data/gandalf/manifest.json) · [Per-case results](craft_vs_gandalf/tensorflow2pytorch/results/case_results.csv) · [Analysis](craft_vs_gandalf/tensorflow2pytorch/results/statistics.json)
 
 [Outcome metrics](craft_vs_gandalf/tensorflow2pytorch/results/main_outcomes.md) · [Coverage](craft_vs_gandalf/tensorflow2pytorch/results/fixed_coverage.md) · [Processing cost](craft_vs_gandalf/tensorflow2pytorch/results/processing_cost.md) · [Failure counts](craft_vs_gandalf/tensorflow2pytorch/results/failure_counts.md)
+
+## Additional local fixed-source adaptations
+
+All three additional PT→TF campaigns have 700 terminal case records from the same frozen source cohort. S counts executable targets; P counts targets judged to preserve test intent. Two independent agents reviewed all 1,218 distinct source/target programs, including DLLens's 70 different first-attempt programs. These are agent labels, not human gold labels. The original fuzzing/DQN systems were not reproduced end to end by these migration adaptations.
+
+| Adaptation | First S | First P | Final S | Final P | Final uncertain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DLLens counterpart prompt | 573/700 | 457/700 | 656/700 | 531/700 | 49 |
+| Gandalf native interpreter | 94/700 | 70/700 | 94/700 | 70/700 | 15 |
+| MirrorFuzz matcher and local migration prompt | 271/700 | 105/700 | 398/700 | 166/700 | 39 |
+
+Gandalf has one native stage and no LLM feedback; its first/final values refer to the same targets. DLLens and MirrorFuzz allow at most one feedback attempt. Uncertain judgments are excluded from P and are not established semantic failures. Full paired reviews, self-corrections, adjudications and evidence are retained.
+
+DLLens extends the original API discovery scope. Applying its original source-side discovery filter to the same run gives S=470→539 and agent P=389→454, retaining 700 as the denominator. This is a scope projection, not a complete original DLLens reproduction. MirrorFuzz uses the official matcher with locally reconstructed BGE-M3 caches and a declared top-1 retrieval assumption. Network and user interruptions remain recorded; unknown token usage is not filled with zero.
+
+The two reviewers share a model family and paths may reveal the method. The parent adjudicator also participated in the local adaptation. Historical CRAFT P has not been re-audited through this process, and historical total usage is incomplete. Shared model/version/cases do not establish equal total cost or a strict ranking.
+
+[Unified results and provenance](../baselines/reports/fixed700/comparison.md) · [Implementation differences and protocol](../baselines/FIXED700.md) · [Review provenance](../baselines/reports/fixed700/intent_reviews/REVIEW_PROVENANCE.md) · [Server requirements](../baselines/SERVER_FIXED700.md)
