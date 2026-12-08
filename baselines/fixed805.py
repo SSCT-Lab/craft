@@ -34,7 +34,7 @@ from .fixed805_inputs import source_case
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PROTOCOL = ROOT / 'baselines/configs/fixed805.json'
 WORK = ROOT / 'baselines/work/fixed805'
-PROFILE = 'fixed-source-migration-adaptation-v2-tf2pt'
+PROFILE = 'fixed-source-migration-adaptation-v3-tf2pt'
 
 
 def freeze(path, data):
@@ -182,8 +182,9 @@ class GenerationTransportError(RuntimeError):
 
 
 class RecordedModel:
-    def __init__(self, config, key):
+    def __init__(self, config, key, reuse_pool=None):
         self.config, self.key = config, key
+        self.reuse_pool = load(reuse_pool)['files'] if reuse_pool else {}
 
     def ask(self, messages, path):
         import requests
@@ -191,6 +192,24 @@ class RecordedModel:
         payload = {'model': c['model'], 'messages': messages, 'temperature': c['temperature'],
                    'enable_thinking': c['enable_thinking'], 'max_tokens': c['max_output_tokens'], 'stream': False}
         fingerprint = json_digest(payload)
+        prior = self.reuse_pool.get('cases/' + '/'.join(path.parts[-3:]))
+        if not path.exists() and prior and prior['request_sha256'] == fingerprint:
+            original = Path(prior['path'])
+            if digest(original) != prior['sha256']:
+                raise ValueError('Changed recorded request reuse evidence')
+            previous = load(original)
+            previous['reused_from'] = {'path': str(original), 'sha256': prior['sha256'],
+                                      'request_sha256': fingerprint,
+                                      'original_status': previous['status']}
+            if previous['status'] != 'completed':
+                was_dispatched = previous['status'] == 'dispatched'
+                previous.update(status='transport_error', error_type='harness_stop_unreplied')
+                if was_dispatched:
+                    previous['transport'].append({'attempt': len(previous['transport']) + 1,
+                                              'http_status': None, 'usage_unknown': True,
+                                              'error_type': 'harness_stop_unreplied',
+                                              'reconciliation_only_no_request_sent': True})
+            atomic_json(path, previous)
         if path.exists():
             previous = load(path)
             if previous['request_sha256'] != fingerprint:
@@ -358,6 +377,8 @@ def summarize(output):
 
 def campaign(args):
     config = load(args.protocol)
+    if args.source_reference:
+        config['source_reference_manifest'] = str(args.source_reference.resolve())
     versions = {k: importlib.metadata.version(k) for k in config['versions']}
     if versions != config['versions']:
         raise ValueError(f'Framework versions differ: {versions}')
@@ -373,9 +394,15 @@ def campaign(args):
     assets.extend(index.parent / name for name in sorted({r['fixture']['archive'] for r in rows}))
     if args.method == 'mirrorfuzz': assets.append(args.mapping)
     else: assets.append(ROOT / 'baselines/vendor/dllens/codes/prompt_text/counterpart_collection_prefix.py')
+    if args.source_reference:
+        assets.append(args.source_reference.resolve())
+    if args.reuse_requests:
+        assets.append(args.reuse_requests.resolve())
+        assets.extend(Path(r['path']) for r in load(args.reuse_requests)['files'].values())
     manifest = {'profile': PROFILE, 'method': args.method, 'N': len(rows), 'config': config,
                 'versions': versions, 'platform': platform.platform(), 'machine': platform.machine(),
                 'source_case_ids': [r['case_id'] for r in rows],
+                'request_reuse_manifest': str(args.reuse_requests.resolve()) if args.reuse_requests else None,
                 'assets': {str(p.resolve()): digest(p) for p in assets}}
     freeze(args.output / 'campaign.json', manifest)
     fingerprint = json_digest(manifest)
@@ -386,7 +413,7 @@ def campaign(args):
     from .fixed805_execution import ensure_source_replay
     ensure_source_replay(rows, fixture_root, args.output.parent / 'source_replay', config)
     key = args.key_file.read_text().strip() if args.key_file else os.environ['DASHSCOPE_API_KEY']
-    client = RecordedModel(config, key)
+    client = RecordedModel(config, key, args.reuse_requests)
     pending = [r for r in rows if not (args.output / 'cases' / r['case_id'] / 'terminal.json').exists()]
     # Verify all previous receipts without issuing requests before resuming.
     for row in rows:
@@ -425,6 +452,8 @@ def main():
     run.add_argument('--docs', type=Path, default=WORK / 'runtime_docs.json')
     run.add_argument('--mapping', type=Path)
     run.add_argument('--key-file', type=Path)
+    run.add_argument('--source-reference', type=Path)
+    run.add_argument('--reuse-requests', type=Path)
     run.add_argument('--output', type=Path, required=True)
     run.add_argument('--max-cases', type=int)
     report = sub.add_parser('summarize')

@@ -40,16 +40,16 @@ class Fixed805Tests(unittest.TestCase):
         source = self.root / 'source'
         self.assertTrue(execute('tf', case, self.fixture, source, 60)['executable'])
         key = next(iter(case['input_bindings']))
-        code = f'result = torch.abs(tensor({key!r}))'
+        code = f'result = torch.abs(tensor({key!r}))\nprint("CORE_EXECUTED", type(result).__name__)'
         target = self.root / 'target'
         self.assertTrue(execute('torch', case, self.fixture, target, 60, code)['executable'])
         self.assertTrue(diagnostic(source, target, self.config)['agrees'])
         wrong = self.root / 'wrong'
-        self.assertTrue(execute('torch', case, self.fixture, wrong, 60, code+' + 1')['executable'])
+        self.assertTrue(execute('torch', case, self.fixture, wrong, 60, code+'\nresult = result + 1')['executable'])
         self.assertFalse(diagnostic(source, wrong, self.config)['agrees'])
 
     def test_source_compute_and_file_reads_rejected(self):
-        for code in ['import tensorflow as tf\nresult=tf.abs(1)', 'result=__import__("torch").zeros(1)', 'result=np.load("outputs.npz")']:
+        for code in ['import tensorflow as tf\nresult=tf.abs(1)', 'result=__import__("torch").zeros(1)', 'result=np.load("outputs.npz")', 'result = tensor("input_0").__class__', 'result = torch.__dict__']:
             with self.assertRaises(ValueError):
                 check_target(code)
 
@@ -108,6 +108,58 @@ class Fixed805Tests(unittest.TestCase):
                     client.ask([{'role': 'user', 'content': 'fixture'}], path)
             self.assertEqual(post.call_count, 1)
         self.assertEqual(json.loads(path.read_text())['status'], 'transport_error')
+
+    def test_identical_completed_request_is_reused_without_network(self):
+        from experiments.code.shared.checkpoints import digest, json_digest
+        messages = [{'role': 'user', 'content': 'unchanged input'}]
+        c = self.config
+        payload = {'model': c['model'], 'messages': messages, 'temperature': c['temperature'],
+                   'enable_thinking': c['enable_thinking'], 'max_tokens': c['max_output_tokens'], 'stream': False}
+        old = self.root / 'old.json'
+        response = {'model': c['model'], 'choices': [{'message': {'content': 'original candidate'}}],
+                    'usage': {'prompt_tokens': 12, 'completion_tokens': 2, 'total_tokens': 14}}
+        atomic_json(old, {'status': 'completed', 'request': payload, 'request_sha256': json_digest(payload),
+                          'transport': [{'attempt': 1, 'http_status': 200}], 'response': response})
+        pool = self.root / 'pool.json'
+        atomic_json(pool, {'files': {'cases/example/attempt_1/request.json':
+                    {'path': str(old), 'sha256': digest(old), 'request_sha256': json_digest(payload)}}})
+        client = adapter.RecordedModel(c, 'fixture-not-a-key', pool)
+        path = self.root / 'new/cases/example/attempt_1/request.json'
+        with patch('requests.post', side_effect=AssertionError('No request may be resent')):
+            self.assertEqual(client.ask(messages, path), 'original candidate')
+        copied = json.loads(path.read_text())
+        self.assertEqual(copied['response'], response)
+        self.assertEqual(copied['reused_from']['sha256'], digest(old))
+        changed_response = json.loads(json.dumps(response))
+        changed_response['choices'][0]['message']['content'] = 'new candidate'
+        different = self.root / 'different/cases/example/attempt_1/request.json'
+        with patch('requests.post') as post:
+            post.return_value.status_code = 200
+            post.return_value.json.return_value = changed_response
+            self.assertEqual(client.ask([{'role': 'user', 'content': 'different input'}], different), 'new candidate')
+            self.assertEqual(post.call_count, 1)
+        self.assertNotIn('reused_from', json.loads(different.read_text()))
+
+    def test_unknown_reused_request_remains_unknown_without_resend(self):
+        from experiments.code.shared.checkpoints import digest, json_digest
+        messages = [{'role': 'user', 'content': 'unchanged input'}]
+        c = self.config
+        payload = {'model': c['model'], 'messages': messages, 'temperature': c['temperature'],
+                   'enable_thinking': c['enable_thinking'], 'max_tokens': c['max_output_tokens'], 'stream': False}
+        old = self.root / 'old.json'
+        atomic_json(old, {'status': 'dispatched', 'request': payload, 'request_sha256': json_digest(payload), 'transport': []})
+        pool = self.root / 'pool.json'
+        atomic_json(pool, {'files': {'cases/example/attempt_1/request.json':
+                    {'path': str(old), 'sha256': digest(old), 'request_sha256': json_digest(payload)}}})
+        client = adapter.RecordedModel(c, 'fixture-not-a-key', pool)
+        path = self.root / 'new/cases/example/attempt_1/request.json'
+        with patch('requests.post', side_effect=AssertionError('No request may be resent')):
+            with self.assertRaises(adapter.GenerationTransportError):
+                client.ask(messages, path)
+        saved = json.loads(path.read_text())
+        self.assertEqual(saved['status'], 'transport_error')
+        self.assertEqual(len(saved['transport']), 1)
+        self.assertNotIn('response', saved)
 
 
 if __name__ == '__main__':

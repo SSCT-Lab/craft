@@ -11,8 +11,9 @@ from .fixed805 import ROOT, freeze, cohort, source_case
 
 
 def prepare(output):
-    runs = ROOT / 'baselines/runs/fixed805-20261208'
-    fixtures = runs / 'dllens/fixtures'
+    runs = ROOT / 'baselines/runs/fixed805-20261208-v3'
+    original_runs = ROOT / 'baselines/runs/fixed805-20261208'
+    fixtures = original_runs / 'dllens/fixtures'
     _, rows = cohort()
     by_case = {r['case_id']: r for r in rows}
     candidates = {}
@@ -80,7 +81,7 @@ def prepare(output):
                 case = source_case(by_case[terminal['case_id']], fixtures / terminal['case_id'])
                 audit = build_audit_record(case, method, execution, target_code_path=str(target))
                 add(audit, method, 'first', execution, target)
-    for audit in load(runs / 'gandalf/audits.json'):
+    for audit in load(original_runs / 'gandalf/audits.json'):
         add(audit, 'gandalf', 'final', load(Path(audit['execution_path'])), Path(audit['target_code_path']))
     entries = sorted(candidates.values(), key=lambda r: (r['source_api'], r['review_id']))
     atomic_json(output / 'manifest.json', {'schema_version': 1, 'reviewer_kind': 'independent_agent',

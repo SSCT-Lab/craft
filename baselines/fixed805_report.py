@@ -125,7 +125,9 @@ def publish(method, run):
                     all_usage[key] += request['response']['usage'][key]
             else:
                 unknown_usage += 1
-        summary['usage'] = {**all_usage, 'accounting_unknown': bool(unknown_usage),
+        known_usage = {key: all_usage[key] for key in (
+            'requests', 'completed_requests', 'prompt_tokens', 'completion_tokens', 'total_tokens')}
+        summary['usage'] = {**known_usage, 'accounting_unknown': bool(unknown_usage),
                             'unknown_usage_requests': unknown_usage,
                             'request_count_definition': 'Client dispatch attempts; delivery and provider usage of unreplied attempts are unknown.',
                             'token_totals_are_known_lower_bounds': bool(unknown_usage)}

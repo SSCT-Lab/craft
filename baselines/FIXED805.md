@@ -2,7 +2,7 @@
 
 本轮使用 CRAFT 公开提交 `1c1c5349edcad9910c15ea9e2511880324ad278d` 的 TensorFlow 源队列：1053 个候选中的 805 个源端可执行样例，178 个 API。所有方法保留完整 805 分母。线上已有 CRAFT、CrossProbe、TensorScope、XAMT 双向结果，新增 DLLens/MirrorFuzz 只有 PT→TF；Gandalf 原 TF→PT 目录是独立 45×10 套件，不代表完成了 805 例迁移。
 
-新代码 `fixed805.py` 及三个辅助模块是明确标记的本地方向适配，旧 `fixed700.py` 及已发表 PT→TF campaign 不变。DLLens 使用固定官方 counterpart prompt、每例一个首候选和最多一次反馈；MirrorFuzz 原样调用官方 Mather 的 OS/PS 排序，取 top-1 目标，再使用本地迁移 prompt 和一次执行异常反馈。完整原始 fuzzing、输入变异、DQN 和缺陷发现率不属于本任务。
+新代码 `fixed805.py` 及辅助模块是明确标记的本地方向适配，旧 `fixed700.py` 及已发表 PT→TF campaign 不变。DLLens 使用固定官方 counterpart prompt、每例一个首候选和最多一次反馈；MirrorFuzz 原样调用官方 Mather 的 OS/PS 排序，取 top-1 目标，再使用本地迁移 prompt 和一次执行异常反馈。完整原始 fuzzing、输入变异、DQN 和缺陷发现率不属于本任务。
 
 输入从公开 ZIP 按每文件 SHA256 提取。源脚本使用 source.npz；新 tensor(key) 从同一数组创建对应 PyTorch tensor，dtype 来自源程序 tf.convert_to_tensor 的显式声明，保持形状和值。PyTorch 不支持的字符串 dtype 不静默编码为数值。源 TF 原程序独立重放并保存数值诊断；不向模型提供参考输出。目标需要原生 PyTorch 操作和正常执行；P 依六维规范另行双份独立 agent 审核，不能由 allclose 或 S 自动生成。
 
@@ -34,11 +34,17 @@ python -m baselines.fixed805 catalog --docs baselines/work/fixed805/runtime_docs
 # 以下一条使用预处理环境；BGE_MODEL_DIR 为固定 revision 的本地权重目录
 python -m baselines.mirror_cache build --backend transformers-cls --model-path BGE_MODEL_DIR --model-revision 5617a9f61b028005a4858fdac845db406aefb181 --catalog baselines/work/fixed805/mirror/catalog.json --device cpu --name-policy leaf --batch-size 4 --max-length 512 --output baselines/work/fixed805/mirror/cache
 python -m baselines.fixed805 match --cache baselines/work/fixed805/mirror/cache --output baselines/work/fixed805/mirror/matches
-python -m baselines.fixed805 run --method dllens --output baselines/runs/fixed805-20261208/dllens --key-file PRIVATE_KEY_FILE
-python -m baselines.fixed805 run --method mirrorfuzz --mapping baselines/work/fixed805/mirror/matches/mapping.json --output baselines/runs/fixed805-20261208/mirrorfuzz --key-file PRIVATE_KEY_FILE
+python -m baselines.fixed805 run --method dllens --output baselines/runs/fixed805-20261208-v3/dllens --key-file PRIVATE_KEY_FILE
+python -m baselines.fixed805 run --method mirrorfuzz --mapping baselines/work/fixed805/mirror/matches/mapping.json --output baselines/runs/fixed805-20261208-v3/mirrorfuzz --key-file PRIVATE_KEY_FILE
 python experiments/code/gandalf/tools/run.py migration --direction tensorflow2pytorch --upstream-dir PINNED_ENGINE --output-dir baselines/runs/fixed805-20261208/gandalf
 ```
 
 配置和生成器在首个真实请求前冻结；恢复必须验证原哈希，不因结果不理想重发已完成请求。原始数组、模型响应、代码、失败和阶段选择保持可复核。
 
 Gandalf 原生数值诊断沿用发布代码：float64 的 atol=1e-8、rtol=1e-7，其他浮点为 1e-5，并检查 dtype；DLLens/MirrorFuzz 反馈诊断为统一 1e-5。诊断定义单列，均不用于生成 P 或跨工具数值优劣排名。
+
+## 检查器更正与请求复用
+
+v2 曾将源程序的无害类型诊断打印误拒，已停止该批生成并发布 v3 更正。原始记录、版本和未知用量保留；相同完整请求的响应按哈希复用，未回复请求不重发，未采用的旧反馈计入额外实际开销。详见 [更正记录](reports/fixed805/harness_v2/README.md)。正确的核心计算仍须原生执行并接受独立 P 审核。
+
+本轮 v3 的本机命令另外传入 `--source-reference baselines/reports/fixed805/harness_v2/source_reference.json`；DLLens 还传入 `--reuse-requests baselines/reports/fixed805/harness_v2/request_pool.json`。这两个选项仅适用于保留原始证据的作者环境；新机器可省略，建立新的完整运行，不自动访问原绝对路径。

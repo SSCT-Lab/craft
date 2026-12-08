@@ -14,7 +14,7 @@ from .fixed805_review_finalize import collect
 
 def verify_all() -> dict:
     directory = ROOT / 'baselines/reports/fixed805'
-    for name, expected in load(directory / 'pre_run_code_sha256.json').items():
+    for name, expected in load(directory / 'v3_pre_run_code_sha256.json').items():
         if digest(ROOT / name) != expected:
             raise ValueError('Frozen generation code/config changed: ' + name)
     _, source = cohort()
@@ -75,7 +75,7 @@ def verify_all() -> dict:
             for field in ['S', 'P', 'P_first']:
                 if row[method+'_fixed_source_adaptation_'+field] != table[row['case_id']][field]:
                     raise ValueError('Case comparison matrix differs')
-    runs = ROOT / 'baselines/runs/fixed805-20261208'
+    runs = ROOT / 'baselines/runs/fixed805-20261208-v3'
     source_replay = load(runs / 'source_replay/summary.json')
     if source_replay['N'] != 805 or source_replay['completed'] != 805:
         raise ValueError('Incomplete source replay')

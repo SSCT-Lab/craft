@@ -111,7 +111,7 @@ def publish(directory, entries, finalized, progress):
         with (dest / 'case_results.csv').open(encoding='utf-8-sig') as stream:
             reader = csv.DictReader(stream)
             fields, records = list(reader.fieldnames), list(reader)
-        indexed = by_method[method]
+        indexed = by_method.get(method, {})
         expected = {(r['case_id'], 'final') for r in records if int(r['S'])}
         if method != 'gandalf':
             expected |= {(r['case_id'], 'first') for r in records if int(r['S_first'])}
