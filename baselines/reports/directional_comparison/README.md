@@ -1,0 +1,16 @@
+# 双方向固定源 baseline 结果
+
+| 方向 | 本地适配 | N | 首轮 S/P | 最终 S/P | uncertain |
+| --- | --- | ---: | ---: | ---: | ---: |
+| PT→TF | dllens | 700 | 573/457 | 656/531 | 49 |
+| PT→TF | gandalf | 700 | 94/70 | 94/70 | 15 |
+| PT→TF | mirrorfuzz | 700 | 271/105 | 398/166 | 39 |
+| TF→PT | dllens | 805 | 457/387 | 667/578 | 7 |
+| TF→PT | gandalf | 805 | 184/152 | 184/152 | 17 |
+| TF→PT | mirrorfuzz | 805 | 349/208 | 390/227 | 2 |
+
+P 为两位独立 agent 审核及必要裁决后的 preserved 数量，不是人工金标准。uncertain 不计入 P，也不视为已经证明 changed。各方向保留完整分母；原生 Gandalf 只有一次执行，不使用 LLM。
+
+三项均为固定源迁移适配，非完整原始 fuzzing/DQN 复现。两方向的源 API 范围、反馈条件和执行接口存在已披露差异；TF→PT v3 修正检查器错误并按完整请求哈希复用响应。历史 CRAFT P 和用量来源不同，不作严格等预算排名。
+
+[PT→TF 历史与新增对照](../fixed700/comparison.md) · [TF→PT 历史与新增对照](../fixed805/comparison.md)

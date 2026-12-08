@@ -26,11 +26,11 @@ CrossProbe Flash uses an automatic replacement matcher. The TensorFlow → PyTor
 | Comparison | TensorFlow → PyTorch | PyTorch → TensorFlow |
 | --- | --- | --- |
 | CRAFT vs CrossProbe | [Results](craft_vs_crossprobe/tensorflow2pytorch/results/) | [Results](craft_vs_crossprobe/pytorch2tensorflow/results/) |
-| CRAFT vs Gandalf | [Fixed-suite results](craft_vs_gandalf/tensorflow2pytorch/results/) | [Local migration results](craft_vs_gandalf/pytorch2tensorflow/results/README.md) |
+| CRAFT vs Gandalf | [805-case migration](craft_vs_gandalf/tensorflow2pytorch/migration_results/) · [Separate fixed suite](craft_vs_gandalf/tensorflow2pytorch/results/) | [Local migration results](craft_vs_gandalf/pytorch2tensorflow/results/README.md) |
 | CRAFT vs TensorScope | [Results](craft_vs_tensorscope/tensorflow2pytorch/results/) | [Results](craft_vs_tensorscope/pytorch2tensorflow/results/) |
 | CRAFT vs XAMT | [Results](craft_vs_xamt/tensorflow2pytorch/results/) | [Results](craft_vs_xamt/pytorch2tensorflow/results/) |
-| CRAFT vs DLLens adaptation | Not run | [Local migration results](craft_vs_dllens/pytorch2tensorflow/results/) |
-| CRAFT vs MirrorFuzz adaptation | Not run | [Local migration results](craft_vs_mirrorfuzz/pytorch2tensorflow/results/) |
+| CRAFT vs DLLens adaptation | [Local migration results](craft_vs_dllens/tensorflow2pytorch/results/) | [Local migration results](craft_vs_dllens/pytorch2tensorflow/results/) |
+| CRAFT vs MirrorFuzz adaptation | [Local migration results](craft_vs_mirrorfuzz/tensorflow2pytorch/results/) | [Local migration results](craft_vs_mirrorfuzz/pytorch2tensorflow/results/) |
 
 ## Gandalf fixed-suite comparison
 
@@ -40,7 +40,7 @@ CRAFT and the Gandalf TensorFlow/PyTorch components processed 45 frozen tasks co
 
 ## Additional local fixed-source adaptations
 
-All three additional PT→TF campaigns have 700 terminal case records from the same frozen source cohort. S counts executable targets; P counts targets judged to preserve test intent. Two independent agents reviewed all 1,218 distinct source/target programs, including DLLens's 70 different first-attempt programs. These are agent labels, not human gold labels. The original fuzzing/DQN systems were not reproduced end to end by these migration adaptations.
+All three additional PT→TF campaigns have 700 terminal case records from the same frozen source cohort. S counts executable targets; P counts targets judged to preserve test intent. Two independent agents reviewed all 1,218 distinct source/target programs, including DLLens's 70 different first-attempt programs. These are agent labels, not human gold labels. The original fuzzing/DQN systems were not reproduced end to end by these migration adaptations. The PT→TF results are:
 
 | Adaptation | First S | First P | Final S | Final P | Final uncertain |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -55,3 +55,17 @@ DLLens extends the original API discovery scope. Applying its original source-si
 The two reviewers share a model family and paths may reveal the method. The parent adjudicator also participated in the local adaptation. Historical CRAFT P has not been re-audited through this process, and historical total usage is incomplete. Shared model/version/cases do not establish equal total cost or a strict ranking.
 
 [Unified results and provenance](../baselines/reports/fixed700/comparison.md) · [Implementation differences and protocol](../baselines/FIXED700.md) · [Review provenance](../baselines/reports/fixed700/intent_reviews/REVIEW_PROVENANCE.md) · [Server requirements](../baselines/SERVER_FIXED700.md)
+
+The TF→PT campaigns completed all 805 cases on 2026-12-08. Two independent agents reviewed all 1,287 distinct executable programs (DLLens 713, Gandalf 184, MirrorFuzz 390); 15 disagreements received separately recorded adjudications. First and final code are reviewed separately when different.
+
+| Adaptation | First S | First P | Final S | Final P | Final uncertain |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DLLens counterpart prompt | 457/805 | 387/805 | 667/805 | 578/805 | 7 |
+| Gandalf native interpreter | 184/805 | 152/805 | 184/805 | 152/805 | 17 |
+| MirrorFuzz matcher and local migration prompt | 349/805 | 208/805 | 390/805 | 227/805 | 2 |
+
+DLLens's original discovery scope covers 788/805 cases. Its scope projection gives S=449→658 and P=387→577, retaining the full denominator. MirrorFuzz uses an official matcher with locally rebuilt BGE-M3 caches and a local migration prompt; the suggested top-1 API is not enforced, so equivalent native compositions are allowed. Gandalf reuses the existing native adapter without DQN search; the separate 45×10 suite remains unchanged.
+
+A local checker error was corrected before the final campaign. Exact request payloads reused prior responses; unknown responses were not resent, and unused old feedback costs remain in the API ledger. Final static-gate rejections affected 68 DLLens and 368 MirrorFuzz cases. Historical CRAFT was not rerun through that gate, so S differences include execution-interface effects. The shared cohort, model and framework versions do not establish equal total budgets; historical P remains separately sourced.
+
+[TF→PT unified comparison](../baselines/reports/fixed805/comparison.md) · [Protocol and implementation boundaries](../baselines/FIXED805.md) · [Review provenance](../baselines/reports/fixed805/intent_reviews/REVIEW_PROVENANCE.md) · [Failure categories](../baselines/reports/fixed805/failure_analysis.md) · [Both directions](../baselines/reports/directional_comparison/README.md) · [Baseline API token usage](../baselines/reports/task_usage/2026-12-08/README.md)

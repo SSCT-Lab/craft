@@ -126,7 +126,7 @@ def publish(directory, entries, finalized, progress):
             for stage, suffix in [('final', ''), ('first', '_first')]:
                 audit = indexed.get((row['case_id'], 'final' if method == 'gandalf' else stage))
                 row['P' + suffix] = int(bool(audit and audit['counts_as_preserved']))
-                row['intent_label' + suffix] = audit['label'] if audit else 'not_required_execution_failed'
+                row['intent_label' + suffix] = audit['label'] if audit else 'not_required_no_executable_target'
                 row['review_id' + suffix] = audit['review_id'] if audit else ''
         final_count, first_count = sum(r['P'] for r in records), sum(r['P_first'] for r in records)
         summaries = {}

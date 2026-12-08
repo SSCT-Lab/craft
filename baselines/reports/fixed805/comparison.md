@@ -1,0 +1,49 @@
+# TF→PT：805 例固定源输入对照
+
+新结果来自本机实际调用和执行，历史行从固定的 CRAFT 提交读取。新 baseline 为明确标记的迁移适配。新 P 的审核来源单列；未完成项以 — 表示，不填零。独立 agent 审核不是人工金标准，也未重新审核历史 P。
+
+| 方法 | 来源 / 阶段 | S / 805 | S/N | P | P/N | P/S | uncertain |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| craft_merged | upstream_historical / merged_targeted_retries | 691 | 85.84% | 625 | 77.64% | 90.45% | — |
+| craft_mapping_completed | upstream_historical / original | 586 | 72.80% | 524 | 65.09% | 89.42% | — |
+| crossprobe_flash | upstream_historical / original | 597 | 74.16% | 558 | 69.32% | 93.47% | — |
+| crossprobe_bert_diagnostic | upstream_historical / original | 441 | 54.78% | 418 | 51.93% | 94.78% | — |
+| tensorscope | upstream_historical / original | 375 | 46.58% | 343 | 42.61% | 91.47% | — |
+| xamt | upstream_historical / original | 251 | 31.18% | 150 | 18.63% | 59.76% | — |
+| gandalf_fixed_source_adaptation | local_actual_execution / native | 184 | 22.86% | 152 | 18.88% | 82.61% | 17 |
+| dllens_fixed_source_adaptation | local_actual_execution / first | 457 | 56.77% | 387 | 48.07% | 84.68% | 2 |
+| dllens_fixed_source_adaptation | local_actual_execution / with_feedback | 667 | 82.86% | 578 | 71.80% | 86.66% | 7 |
+| mirrorfuzz_fixed_source_adaptation | local_actual_execution / first | 349 | 43.35% | 208 | 25.84% | 59.60% | 2 |
+| mirrorfuzz_fixed_source_adaptation | local_actual_execution / with_feedback | 390 | 48.45% | 227 | 28.20% | 58.21% | 2 |
+
+| 方法 / 阶段 | P 来源 | 请求尝试 | 已知 token | 未知用量请求 |
+| --- | --- | ---: | ---: | ---: |
+| craft_merged / merged_targeted_retries | upstream_historical_labels | — | — | — |
+| craft_mapping_completed / original | upstream_historical_labels | — | — | — |
+| crossprobe_flash / original | upstream_historical_labels | — | — | — |
+| crossprobe_bert_diagnostic / original | upstream_historical_labels | — | — | — |
+| tensorscope / original | upstream_historical_labels | — | — | — |
+| xamt / original | upstream_historical_labels | — | — | — |
+| gandalf_fixed_source_adaptation / native | independent_agent | 0 | 0 | 0 |
+| dllens_fixed_source_adaptation / first | independent_agent | 807 | 1200261 | 3 |
+| dllens_fixed_source_adaptation / with_feedback | independent_agent | 1207 | 2030385 | 3 |
+| mirrorfuzz_fixed_source_adaptation / first | independent_agent | 806 | 1369337 | 1 |
+| mirrorfuzz_fixed_source_adaptation / with_feedback | independent_agent | 1261 | 2250911 | 2 |
+
+首轮和反馈后的 S 分别保留。请求数计客户端发起次数（包括无响应尝试，其是否到达服务端未知），修复行的 token 包括首轮和反馈；匹配/embedding 预处理另记。Gandalf 不用 LLM。响应未返回的请求仍计入发送数，其 token 无法补算；若各工具 summary.json 的 accounting_unknown=true，表中 token 只是已知下界。历史请求/token 未公开，不能从这张表得出同总预算的排名或显著性结论。
+
+CRAFT merged 是原始成功加对 219 个失败样例的定向重试，不能冒充首轮。其 P 沿用上游标签，本轮未重审。
+
+[方法、假设和复跑命令](../../FIXED805.md)。每工具原始逐例结果、代码和请求由各结果目录的 verification.json 指向。
+
+[失败分类与执行接口限制](failure_analysis.md) 单列静态门禁拒绝、执行失败和传输中断，避免把适配接口限制误当成已证明的语义错误。
+
+[805 例逐例对照 CSV](case_comparison.csv) 按原始 case ID 对齐全部方法，空白 P 表示尚未审核；新工具失败样例的 P=0 来自执行失败，并非完成了语义审核。
+
+三项新 baseline 的首轮/最终 P 已完成两份独立 agent 审核及必要裁决，逐程序证据见各结果目录 intent_review.json。uncertain 不计入 preserved，具体数量另列；同一模型体系的审查错误可能相关，路径也可能暴露方法。历史 P 没有按本轮重审，因此不作混合标签来源的严格排名。
+
+源端重放：805/805 本机执行成功；这是环境与数值诊断，不改变冻结分母或目标 P。
+
+DLLens 官方发现范围只覆盖 788/805 例。按原始发现范围门禁统计（分母不变），首轮 S=449，反馈后 S=658；上表完整适配还包含范围扩展，不能当作原版能力。
+
+同一范围投影的 agent P：首轮 387，反馈后 577，分母均为 805。

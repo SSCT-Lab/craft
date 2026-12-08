@@ -11,22 +11,26 @@ The original framework tests and historical baseline results remain separate.
 Git stores the code, documentation, dependency/source locks, structured results,
 review decisions, and manifests. Per-program review materials are kept in the
 intent-review archive rather than duplicated in Git; some of those JSON files
-embed upstream operator source. The five compressed evidence archives are
+embed upstream operator source. The eleven compressed evidence archives (five
+PT→TF archives and six TF→PT archives, including the invalid-checker evidence) are
 excluded from Git to avoid growing repository history with large binary updates.
 `release_assets.json` records each archive's unique asset name, byte count,
 SHA256, verification manifest, and expected repository-relative location.
-The archive bytes and historical evidence manifests have not been rewritten.
+The historical PT→TF archive bytes and evidence manifests have not been rewritten.
+The TF→PT correction archive is explicitly invalid as a benchmark result; it
+preserves the original requests and checker source needed to reconcile costs.
 
 The release manifest currently says `not_published`. Its proposed tag is a
 publication plan, not an existing download URL. Before publishing, update the
 manifest to the actual tag and availability only after the assets are accessible.
 Do not label an incomplete release as containing all reproducibility evidence.
 
-The intent-review archive contains 47 Gandalf source files and 32 PyTorch,
+The PT→TF intent-review archive contains 47 Gandalf source files and 32 PyTorch,
 TensorFlow, or Keras source files used in the original review. Gandalf's pinned
 repository did not identify a redistribution license. Review the redistribution
 terms and required notices before publishing that archive, including the source
-embedded in its review-material JSON files. An alternative is a
+embedded in its review-material JSON files. The TF→PT review archive also embeds
+Gandalf operator source and is subject to the same publication check. An alternative is a
 separately labeled derived bundle that retrieves third-party files from pinned
 upstream sources and verifies their hashes. Keep the original archive and its
 manifest unchanged; a derived bundle needs its own manifest and checksum.
@@ -41,7 +45,7 @@ Once a release has actually been published, download its named assets to a
 separate directory. For example, with GitHub CLI installed:
 
 ```sh
-gh release download ACTUAL_TAG --repo SSCT-Lab/craft --pattern 'fixed700-*-evidence.tar.gz' --dir /tmp/craft-baseline-assets
+gh release download ACTUAL_TAG --repo SSCT-Lab/craft --pattern 'fixed*-evidence.tar.gz' --dir /tmp/craft-baseline-assets
 ```
 
 From the repository root, restore downloaded files only after checking their
@@ -81,12 +85,22 @@ python3 -m baselines.fixed700_evidence verify --output experiments/craft_vs_gand
 python3 -m baselines.fixed700_evidence verify --output experiments/craft_vs_mirrorfuzz/pytorch2tensorflow/results
 python3 -m baselines.fixed700_evidence verify --output baselines/reports/fixed700/source_replay
 python3 -m baselines.fixed700_evidence verify --output baselines/reports/fixed700/intent_reviews/evidence_bundle
+python3 -m baselines.fixed805_evidence verify --output experiments/craft_vs_dllens/tensorflow2pytorch/results
+python3 -m baselines.fixed805_evidence verify --output experiments/craft_vs_gandalf/tensorflow2pytorch/migration_results
+python3 -m baselines.fixed805_evidence verify --output experiments/craft_vs_mirrorfuzz/tensorflow2pytorch/results
+python3 -m baselines.fixed805_evidence verify --output baselines/reports/fixed805/source_replay
+python3 -m baselines.fixed805_evidence verify --output baselines/reports/fixed805/intent_reviews/evidence_bundle
+python3 -m baselines.fixed805_evidence verify --output baselines/reports/fixed805/harness_v2
 ```
 
 Verification hashes the archive and every member without relying on the
 experimenter's original absolute paths. The existing offline target replay entry
 point for DLLens/MirrorFuzz reads the restored archive and the published frozen
-fixtures; see `FIXED700.md`. It requires the documented framework environment.
+fixtures; see `FIXED700.md` and `FIXED805.md`. They require the documented framework
+environment. The TF→PT entry point is `baselines.fixed805_replay`; it restores one
+source fixture, executes the original TF source and archived PyTorch target, and
+makes no model request. Its result is a new offline replay, not a replacement for
+the original campaign or an independent semantic review.
 
 ## Historical path and review limitations
 
@@ -95,7 +109,8 @@ byte-level identity. Use `original_path` in the archive manifests to locate the
 corresponding member. Do not execute archived commands or recreate arbitrary
 absolute paths automatically.
 
-`fixed700_review_finalize.py` and `reports/fixed700/verify_final_results.py` are
+`fixed700_review_finalize.py`, `reports/fixed700/verify_final_results.py`,
+`fixed805_review_finalize.py`, and `verify_fixed805.py` are
 author-environment workflows: they access those original absolute paths. Their
 historical success records do not mean they can be rerun unchanged in a fresh
 clone. Portable archive validation above checks file integrity, while full

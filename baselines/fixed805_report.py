@@ -131,6 +131,17 @@ def publish(method, run):
                             'unknown_usage_requests': unknown_usage,
                             'request_count_definition': 'Client dispatch attempts; delivery and provider usage of unreplied attempts are unknown.',
                             'token_totals_are_known_lower_bounds': bool(unknown_usage)}
+        if method == 'dllens':
+            from .fixed805_accounting import reconcile
+            reconciliation = reconcile(run)
+            summary['harness_correction'] = {
+                'profile': 'v3_target_checker_correction_with_identical_request_reuse',
+                'reused_request_records': reconciliation['reused_request_records'],
+                'new_request_records': reconciliation['new_request_records'],
+                'extra_usage': reconciliation['extra_usage'],
+                'accounting_source': 'baselines/reports/fixed805/harness_v2/accounting.json',
+                'accounting_sha256': digest(ROOT / 'baselines/reports/fixed805/harness_v2/accounting.json'),
+                'not_an_uninterrupted_fresh_campaign': True}
         interrupted_ids = {p.parent.parent.name for p in run.glob('cases/*/attempt_*/request.json') if load(p)['status'] != 'completed'}
         interrupted = [r for k, r in verified_terminals.items() if k in interrupted_ids]
         summary['generation_interrupted_cases'] = len(interrupted)
@@ -198,8 +209,9 @@ def publish(method, run):
             '[完整协议、来源及差异](../../../../baselines/FIXED805.md) · [统一对照表](../../../../baselines/reports/fixed805/comparison.md)\n\n'
             '`case_results.csv` 为逐例结果，`campaign.json` 固定输入与实现，`audits.json` 和 `review_template.csv` 用于独立审核，'
             f'`verification.json` 保存导出哈希和证据位置。原始请求/响应/目标程序/执行日志保存在 `{run.relative_to(ROOT)}`，没有凭证。\n')
-    text += ('\n`evidence.tar.gz` 和 `evidence_manifest.json` 提供可携带的原始证据；源 fixture 使用公开数据目录。'
-             '用 `python -m baselines.fixed805_evidence verify --output 本结果目录` 验证包内每个文件。\n')
+    text += ('\n原始证据在作者环境打包为 `evidence.tar.gz`，Git 保存 `evidence_manifest.json`；源 fixture 使用公开数据目录。'
+             '压缩包不入 Git，目前尚未发布下载，状态与恢复方式见 [分发说明](../../../../baselines/DISTRIBUTION.md)。'
+             '获得压缩包后，用 `python -m baselines.fixed805_evidence verify --output 本结果目录` 验证包内每个文件。\n')
     if method != 'gandalf':
         text += (f'\n其中 {summary["generation_interrupted_cases"]} 例有未收到响应的请求，'
                  f'{summary["interrupted_without_executable_target"]} 例因此在中断时未保留可执行目标。'
@@ -210,6 +222,10 @@ def publish(method, run):
                  f'分母仍为 805 时，首轮 S={projected["S_first"]}，反馈后 S={projected["S"]}。'
                  '这是同次运行的范围投影，不是另一次原版 fuzzing 实验；完整适配的额外能力不能归给原版。\n')
         text += '\nv2已区分数值不一致与比较不可用；未知比较未触发反馈。旧PT→TF v1记录保持不变。\n'
+        text += ('\nv3 修正了无害类型诊断被静态门禁误拒的问题，按完整请求哈希复用已有响应，'
+                 '没有丢弃并重发原首轮候选；未回复请求仍未知。未采用的旧反馈另列为实际额外开销，'
+                 '不计入成绩阶段，也不从总用量中省略。'
+                 '[更正与记账依据](../../../../baselines/reports/fixed805/harness_v2/README.md)。\n')
     (destination / 'README.md').write_text(text)
     return proof
 
@@ -336,6 +352,8 @@ def compare():
              'Gandalf 不用 LLM。响应未返回的请求仍计入发送数，其 token 无法补算；若各工具 summary.json 的 accounting_unknown=true，表中 token 只是已知下界。历史请求/token 未公开，不能从这张表得出同总预算的排名或显著性结论。', '',
              'CRAFT merged 是原始成功加对 219 个失败样例的定向重试，不能冒充首轮。其 P 沿用上游标签，本轮未重审。', '',
              '[方法、假设和复跑命令](../../FIXED805.md)。每工具原始逐例结果、代码和请求由各结果目录的 verification.json 指向。', '']
+    if (output / 'failure_analysis.md').exists():
+        text += ['[失败分类与执行接口限制](failure_analysis.md) 单列静态门禁拒绝、执行失败和传输中断，避免把适配接口限制误当成已证明的语义错误。', '']
     if report['case_matrix']:
         text += ['[805 例逐例对照 CSV](case_comparison.csv) 按原始 case ID 对齐全部方法，空白 P 表示尚未审核；'
                  '新工具失败样例的 P=0 来自执行失败，并非完成了语义审核。', '']

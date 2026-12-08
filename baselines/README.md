@@ -2,7 +2,7 @@
 
 Git 与大体积证据包的分发、恢复和校验方式见 [分发说明](DISTRIBUTION.md)。压缩包不进入 Git 历史；当前 Release 是否已发布以 [资产清单](release_assets.json) 为准。历史绝对路径与跨机器审核限制也在分发说明中列出。
 
-本目录接入三项原始工具的版本、检查、原生运行入口和评估记录。2026-12-04 已完成新发布的 **PT→TF 700 例固定源输入迁移实验**，协议与实际进度见 [固定源实验说明](FIXED700.md)、[统一结果表](reports/fixed700/comparison.md)。这条适配路径与原论文完整 fuzzing/DQN 复现分开；P 已由两位独立 agent 全量审核，保留来源与不确定项，不能以数值诊断代替，也不称为人工金标准。
+本目录接入三项原始工具的版本、检查、原生运行入口和评估记录。已完成 **PT→TF 700 例**及 **TF→PT 805 例**固定源输入迁移实验，见 [双向结果](reports/directional_comparison/README.md)、[PT→TF 协议](FIXED700.md)、[TF→PT 协议](FIXED805.md)和 [baseline API token 报告](reports/task_usage/2026-12-08/README.md)。2026-12-08 补齐的 TF→PT 最终 S/P 为 DLLens 667/578、Gandalf 184/152、MirrorFuzz 390/227，分母均为 805。这条适配路径与原论文完整 fuzzing/DQN 复现分开；P 已由两位独立 agent 全量审核，保留来源与不确定项，不能以数值诊断代替，也不称为人工金标准。
 
 原始公开 artifact 的完整 fuzzing 仍存在源码/数据缺口，正式服务器活动按用户安排后续开展。早期本机组件验证包含真实 BGE-M3 缓存、DLLens 发布的输入与 counterpart，以及 Gandalf 官方示例的双框架推理，可用 `python -m baselines check-components --output baselines/work/recheck` 重跑。组件记录不混入新的 700 例结果。
 
