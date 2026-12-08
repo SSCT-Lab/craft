@@ -110,6 +110,9 @@ def report() -> dict:
               '检查器更正前的同一首轮请求全部保留；未采用的旧反馈不计入正式成绩，但保留在总用量中。未知响应没有重发。', '',
               f'生成活动已知用量为 {generation_totals["total_tokens"]:,} token；另有两次本轮服务探针共 {sum(p["usage"]["total_tokens"] for p in setup)} token，不属于成绩阶段。本地 BGE embedding 不调用 LLM API；其他历史前置调用未重建。', '',
               '[结构化结果与来源](usage.json) · [双方向结果](../../directional_comparison/README.md)', '']
+    if (ROOT / 'baselines/reports/task_usage/2026-12-09-audit/audit.json').exists():
+        lines += ['[逐请求去重与 42 次未知用量核查](../2026-12-09-audit/README.md)：'
+                  '已核对原始请求、响应 ID 和复用关系；实际重试与重复计数分别统计。', '']
     (usage_dir / 'README.md').write_text('\n'.join(lines))
     return {'campaigns': len(rows), 'known_generation_tokens': generation_totals['total_tokens'],
             'known_baseline_api_tokens_including_setup': totals['total_tokens']}

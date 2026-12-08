@@ -22,3 +22,5 @@
 生成活动已知用量为 8,248,009 token；另有两次本轮服务探针共 25 token，不属于成绩阶段。本地 BGE embedding 不调用 LLM API；其他历史前置调用未重建。
 
 [结构化结果与来源](usage.json) · [双方向结果](../../directional_comparison/README.md)
+
+[逐请求去重与 42 次未知用量核查](../2026-12-09-audit/README.md)：已核对原始请求、响应 ID 和复用关系；实际重试与重复计数分别统计。

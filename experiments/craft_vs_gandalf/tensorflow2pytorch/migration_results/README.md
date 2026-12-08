@@ -2,6 +2,8 @@
 
 本次运行完成 805/805 例，源 case ID 与公开冻结数据完全一致。首轮 S=184（22.86%），最终 S=184（22.86%）。P 的独立 agent 审核结果见 [审核说明](INTENT_REVIEW.md)。
 
+2026-12-09 对全部 17 例 uncertain 逐项复核：12 例涉及原生输出与恢复布局诊断的返回边界，5 例涉及 torch.Size 与源 int32 Tensor 的类型边界；全部只有一次原生执行，没有 LLM 调用或重试。保留 P=152，逐例依据和六维判断标准见 [复核报告](../../../../baselines/reports/fixed805/gandalf_uncertain_audit/README.md)。
+
 数值诊断一致 156 例，不等价于语义保持 P。失败分类：`{"no_native_counterpart": 554, "executed": 184, "target_execution_failed": 7, "unsupported_parameters": 31, "construction_failed": 2, "native_weight_binding_unavailable": 27}`。
 
 这是本地固定源输入迁移适配，非原论文完整 fuzzing / DQN 实验。与 CRAFT 历史数据同样例、同框架版本，没有证明历史总 token/费用/时间相等；首轮与修复轮必须分开读。
