@@ -384,6 +384,9 @@ def compare():
                  f'首轮 S={projection["S_first"]}，反馈后 S={projection["S"]}；上表完整适配还包含范围扩展，不能当作原版能力。', '']
         if 'P' in projection:
             text += [f'同一范围投影的 agent P：首轮 {projection["P_first"]}，反馈后 {projection["P"]}，分母均为 700。', '']
+    if (ROOT / 'baselines/reports/output_policy_20261209/changes.json').exists():
+        text += ['[2026-12-09 输出口径统一与独立复审](../output_policy_20261209/README.md)：'
+                 '允许已执行的逆布局恢复及受限表示等价；原审核和生成记录保留，新标签逐例可追溯。', '']
     (output / 'comparison.md').write_text('\n'.join(text))
     return report
 

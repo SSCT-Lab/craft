@@ -67,3 +67,7 @@ Git 保存结果和证据清单，压缩包仍在作者本地，尚未发布下�
 python -m baselines.fixed805_replay --method dllens --case-id tfpt-0071c8ecc9a99333 --output /tmp/craft-fixed805-dllens-replay
 python -m baselines.fixed805_replay --method mirrorfuzz --case-id tfpt-0190804ca245a155 --output /tmp/craft-fixed805-mirror-replay
 ```
+
+## 2026-12-09 输出审核修订
+
+当前 P 应通过 `python -m baselines.output_policy_review --apply` 重建，再运行对应 fixed*_report 和 directional_report。[统一输出协议及逐例复审](reports/output_policy_20261209/README.md)计入原实验中已执行的逆布局恢复，并定义有限的输出表示等价。原生成、原审核材料/判断、原证据压缩包保持原版本，不需要重新打包覆盖它们；本轮新增审核通过 Git 文件及证据哈希单独分发。历史 CRAFT P 未全量重审，不能声称审核质量和总预算已严格一致。

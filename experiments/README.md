@@ -44,13 +44,13 @@ All three additional PT→TF campaigns have 700 terminal case records from the s
 
 | Adaptation | First S | First P | Final S | Final P | Final uncertain |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| DLLens counterpart prompt | 573/700 | 457/700 | 656/700 | 531/700 | 49 |
-| Gandalf native interpreter | 94/700 | 70/700 | 94/700 | 70/700 | 15 |
+| DLLens counterpart prompt | 573/700 | 457/700 | 656/700 | 532/700 | 49 |
+| Gandalf native interpreter | 94/700 | 85/700 | 94/700 | 85/700 | 0 |
 | MirrorFuzz matcher and local migration prompt | 271/700 | 105/700 | 398/700 | 166/700 | 39 |
 
 Gandalf has one native stage and no LLM feedback; its first/final values refer to the same targets. DLLens and MirrorFuzz allow at most one feedback attempt. Uncertain judgments are excluded from P and are not established semantic failures. Full paired reviews, self-corrections, adjudications and evidence are retained.
 
-DLLens extends the original API discovery scope. Applying its original source-side discovery filter to the same run gives S=470→539 and agent P=389→454, retaining 700 as the denominator. This is a scope projection, not a complete original DLLens reproduction. MirrorFuzz uses the official matcher with locally reconstructed BGE-M3 caches and a declared top-1 retrieval assumption. Network and user interruptions remain recorded; unknown token usage is not filled with zero.
+DLLens extends the original API discovery scope. Applying its original source-side discovery filter to the same run gives S=470→539 and agent P=389→455, retaining 700 as the denominator. This is a scope projection, not a complete original DLLens reproduction. MirrorFuzz uses the official matcher with locally reconstructed BGE-M3 caches and a declared top-1 retrieval assumption. Network and user interruptions remain recorded; unknown token usage is not filled with zero.
 
 The two reviewers share a model family and paths may reveal the method. The parent adjudicator also participated in the local adaptation. Historical CRAFT P has not been re-audited through this process, and historical total usage is incomplete. Shared model/version/cases do not establish equal total cost or a strict ranking.
 
@@ -60,12 +60,14 @@ The TF→PT campaigns completed all 805 cases on 2026-12-08. Two independent age
 
 | Adaptation | First S | First P | Final S | Final P | Final uncertain |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| DLLens counterpart prompt | 457/805 | 387/805 | 667/805 | 578/805 | 7 |
-| Gandalf native interpreter | 184/805 | 152/805 | 184/805 | 152/805 | 17 |
-| MirrorFuzz matcher and local migration prompt | 349/805 | 208/805 | 390/805 | 227/805 | 2 |
+| DLLens counterpart prompt | 457/805 | 390/805 | 667/805 | 587/805 | 2 |
+| Gandalf native interpreter | 184/805 | 169/805 | 184/805 | 169/805 | 0 |
+| MirrorFuzz matcher and local migration prompt | 349/805 | 210/805 | 390/805 | 230/805 | 1 |
 
-DLLens's original discovery scope covers 788/805 cases. Its scope projection gives S=449→658 and P=387→577, retaining the full denominator. MirrorFuzz uses an official matcher with locally rebuilt BGE-M3 caches and a local migration prompt; the suggested top-1 API is not enforced, so equivalent native compositions are allowed. Gandalf reuses the existing native adapter without DQN search; the separate 45×10 suite remains unchanged.
+DLLens's original discovery scope covers 788/805 cases. Its scope projection gives S=449→658 and P=390→586, retaining the full denominator. MirrorFuzz uses an official matcher with locally rebuilt BGE-M3 caches and a local migration prompt; the suggested top-1 API is not enforced, so equivalent native compositions are allowed. Gandalf reuses the existing native adapter without DQN search; the separate 45×10 suite remains unchanged.
 
 A local checker error was corrected before the final campaign. Exact request payloads reused prior responses; unknown responses were not resent, and unused old feedback costs remain in the API ledger. Final static-gate rejections affected 68 DLLens and 368 MirrorFuzz cases. Historical CRAFT was not rerun through that gate, so S differences include execution-interface effects. The shared cohort, model and framework versions do not establish equal total budgets; historical P remains separately sourced.
 
 [TF→PT unified comparison](../baselines/reports/fixed805/comparison.md) · [Protocol and implementation boundaries](../baselines/FIXED805.md) · [Review provenance](../baselines/reports/fixed805/intent_reviews/REVIEW_PROVENANCE.md) · [Failure categories](../baselines/reports/fixed805/failure_analysis.md) · [Both directions](../baselines/reports/directional_comparison/README.md) · [Baseline API token usage](../baselines/reports/task_usage/2026-12-08/README.md)
+
+Current P includes the [2026-12-09 observable-output policy revision](../baselines/reports/output_policy_20261209/README.md): two independent agents re-reviewed 50 affected programs across both directions and all three adaptations. Previous judgments and raw execution archives remain available. This revision adds no generation requests and does not harmonize historical CRAFT review provenance.

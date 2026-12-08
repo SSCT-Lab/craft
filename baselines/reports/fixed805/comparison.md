@@ -10,11 +10,11 @@
 | crossprobe_bert_diagnostic | upstream_historical / original | 441 | 54.78% | 418 | 51.93% | 94.78% | — |
 | tensorscope | upstream_historical / original | 375 | 46.58% | 343 | 42.61% | 91.47% | — |
 | xamt | upstream_historical / original | 251 | 31.18% | 150 | 18.63% | 59.76% | — |
-| gandalf_fixed_source_adaptation | local_actual_execution / native | 184 | 22.86% | 152 | 18.88% | 82.61% | 17 |
-| dllens_fixed_source_adaptation | local_actual_execution / first | 457 | 56.77% | 387 | 48.07% | 84.68% | 2 |
-| dllens_fixed_source_adaptation | local_actual_execution / with_feedback | 667 | 82.86% | 578 | 71.80% | 86.66% | 7 |
-| mirrorfuzz_fixed_source_adaptation | local_actual_execution / first | 349 | 43.35% | 208 | 25.84% | 59.60% | 2 |
-| mirrorfuzz_fixed_source_adaptation | local_actual_execution / with_feedback | 390 | 48.45% | 227 | 28.20% | 58.21% | 2 |
+| gandalf_fixed_source_adaptation | local_actual_execution / native | 184 | 22.86% | 169 | 20.99% | 91.85% | 0 |
+| dllens_fixed_source_adaptation | local_actual_execution / first | 457 | 56.77% | 390 | 48.45% | 85.34% | 1 |
+| dllens_fixed_source_adaptation | local_actual_execution / with_feedback | 667 | 82.86% | 587 | 72.92% | 88.01% | 2 |
+| mirrorfuzz_fixed_source_adaptation | local_actual_execution / first | 349 | 43.35% | 210 | 26.09% | 60.17% | 1 |
+| mirrorfuzz_fixed_source_adaptation | local_actual_execution / with_feedback | 390 | 48.45% | 230 | 28.57% | 58.97% | 1 |
 
 | 方法 / 阶段 | P 来源 | 请求尝试 | 已知 token | 未知用量请求 |
 | --- | --- | ---: | ---: | ---: |
@@ -46,4 +46,6 @@ CRAFT merged 是原始成功加对 219 个失败样例的定向重试，不能�
 
 DLLens 官方发现范围只覆盖 788/805 例。按原始发现范围门禁统计（分母不变），首轮 S=449，反馈后 S=658；上表完整适配还包含范围扩展，不能当作原版能力。
 
-同一范围投影的 agent P：首轮 387，反馈后 577，分母均为 805。
+同一范围投影的 agent P：首轮 390，反馈后 586，分母均为 805。
+
+[2026-12-09 输出口径统一与独立复审](../output_policy_20261209/README.md)：允许已执行的逆布局恢复及受限表示等价；原审核和生成记录保留，新标签逐例可追溯。

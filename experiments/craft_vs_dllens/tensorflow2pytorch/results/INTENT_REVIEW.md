@@ -4,11 +4,13 @@
 
 | 阶段 | S | P | P/N | P/S | changed | uncertain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| first | 457 | 387 | 48.07% | 84.68% | 68 | 2 |
-| final | 667 | 578 | 71.80% | 86.66% | 82 | 7 |
+| first | 457 | 390 | 48.45% | 85.34% | 66 | 1 |
+| final | 667 | 587 | 72.92% | 88.01% | 78 | 2 |
 
 uncertain 表示证据不足，不计入 preserved，也不应解释为已经证明 changed。首轮和反馈后不同程序分别审核；同一程序复用同一审核证据。
 
 `intent_review.json` 包含逐程序的两份判断、必要裁决及证据路径；原始生成活动和 raw summary 未改写。旧 audits.json/review_template.csv 是生成阶段材料，最终标签以 intent_review.json 为准。
 
 两位 agent 属于相同模型体系，错误可能相关；路径可能暴露方法，没有宣称严格盲审。历史 CRAFT 等 P 未按本轮重新审核，不能将混合来源的 P 当作同一人工金标准或直接用于严格优劣排名。
+
+当前标签含 [2026-12-09 输出口径复审](../../../../baselines/reports/output_policy_20261209/README.md)。原协议、原判断和证据包仍保留；本轮新增判断与旧判断通过 previous_review 关联。

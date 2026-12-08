@@ -1,9 +1,11 @@
-"""Check the 17 published uncertain Gandalf outputs without changing review labels."""
+"""Recheck the historical pre-policy 17-case snapshot; current P lives in the revision."""
 from __future__ import annotations
 
 import ast
 from collections import Counter
 import json
+import hashlib
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +15,12 @@ from experiments.code.gandalf.src.gandalf_baseline.output import compare_arrays
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'baselines/reports/fixed805/gandalf_uncertain_audit'
+BASE_COMMIT = '81ade9e957e85855bf7046109bf2f5e3bc9e26a6'
+
+
+def original_blob(path):
+    return subprocess.check_output(['git', 'show', BASE_COMMIT + ':' + path.relative_to(ROOT).as_posix()], cwd=ROOT)
+
 
 # These notes were authored after reading every complete frozen source/binding,
 # the native operator implementations, adapter, worker and original judgments.
@@ -40,7 +48,7 @@ NOTES = {
 
 def report() -> dict:
     dest = ROOT / 'experiments/craft_vs_gandalf/tensorflow2pytorch/migration_results'
-    original = load(dest / 'intent_review.json')
+    original = json.loads(original_blob(dest / 'intent_review.json'))
     selected = [r for r in original['programs'] if r['label'] == 'uncertain']
     if {r['case_id'] for r in selected} != set(NOTES) or len(selected) != 17:
         raise ValueError('The manually reviewed set changed')
@@ -129,9 +137,11 @@ def report() -> dict:
               'N': 17, 'category_counts': dict(Counter(r['category'] for r in rows)),
               'native_retry_count': 0, 'new_model_requests': 0,
               'target_reexecution_performed': False, 'saved_outputs_and_source_checked': True,
-              'published_P_before': load(dest / 'summary.json')['P'], 'published_labels_changed': False,
+              'source_snapshot_commit': BASE_COMMIT,
+              'historical_audit_superseded_by': 'baselines/reports/output_policy_20261209/README.md',
+              'published_P_before': json.loads(original_blob(dest / 'summary.json'))['P'], 'published_labels_changed': False,
               'protocol_changed': False, 'case_ids_removed_from_denominator': [],
-              'source_sha256': {str(p.relative_to(ROOT)): digest(p) for p in
+              'source_sha256': {str(p.relative_to(ROOT)): hashlib.sha256(original_blob(p)).hexdigest() for p in
                                 [dest / 'intent_review.json', dest / 'summary.json', manifest_path,
                                  ROOT / 'baselines/reports/fixed805/intent_reviews/REVIEW_PROTOCOL.md']},
               'cases': rows}

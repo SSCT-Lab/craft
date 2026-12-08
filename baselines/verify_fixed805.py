@@ -88,7 +88,8 @@ def verify_all() -> dict:
             raise ValueError('Frozen generation code/config changed: ' + name)
     _, source = cohort()
     ids = {r['case_id'] for r in source}
-    entries, finalized, progress = collect(directory / 'intent_reviews')
+    from .output_policy_review import collect_effective
+    entries, finalized, progress = collect_effective('fixed805')
     if progress['unresolved'] or any(v['count'] != len(entries) for v in progress['reviewers'].values()):
         raise ValueError('Incomplete independent reviews')
     final_by_id = {r['review_id']: r for r in finalized}

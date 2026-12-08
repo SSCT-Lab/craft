@@ -98,3 +98,7 @@ python -m baselines.fixed700_review_evidence
 服务器选型、环境及公平预算要求见 [服务器说明](SERVER_FIXED700.md)。本轮本机活动保持原环境完成，后续 Linux 统一实验使用新 campaign。
 
 官方依据：[CRAFT 新实验](https://github.com/SSCT-Lab/craft/tree/1c1c5349edcad9910c15ea9e2511880324ad278d/experiments)、[Qwen 快照](https://help.aliyun.com/zh/model-studio/qwen-plus)、[OpenAI 兼容接口](https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions)。接口文档确认旧 DashScope 域名仍有效，直接 HTTP 调用时 enable_thinking 放在 body 顶层。连通性探测单列，不计入 baseline S 或正式生成用量。
+
+## 2026-12-09 输出审核修订
+
+当前 P 应通过 `python -m baselines.output_policy_review --apply` 重建，再运行对应 fixed*_report 和 directional_report。[统一输出协议及逐例复审](reports/output_policy_20261209/README.md)计入原实验中已执行的逆布局恢复，并定义有限的输出表示等价。原生成、原审核材料/判断、原证据压缩包保持原版本，不需要重新打包覆盖它们；本轮新增审核通过 Git 文件及证据哈希单独分发。历史 CRAFT P 未全量重审，不能声称审核质量和总预算已严格一致。

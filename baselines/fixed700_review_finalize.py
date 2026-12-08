@@ -188,6 +188,11 @@ def main():
     parser.add_argument('--directory', type=Path, default=ROOT / 'baselines/reports/fixed700/intent_reviews')
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args()
+    if (args.apply and args.directory.resolve() == ROOT / 'baselines/reports/fixed700/intent_reviews'
+            and (ROOT / 'baselines/reports/output_policy_20261209/manifest.json').exists()):
+        from .output_policy_review import publish as publish_current
+        print(json.dumps(publish_current()))
+        return
     directory = args.directory.resolve()
     entries, finalized, progress = collect(directory)
     if args.apply: publish(directory, entries, finalized, progress)

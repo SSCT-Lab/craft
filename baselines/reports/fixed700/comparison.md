@@ -10,9 +10,9 @@
 | craft_merged | upstream_historical / merged_targeted_retries | 597 | 85.29% | 511 | 73.00% | 85.59% | — |
 | tensorscope | upstream_historical / original | 337 | 48.14% | 282 | 40.29% | 83.68% | — |
 | xamt | upstream_historical / original | 142 | 20.29% | 100 | 14.29% | 70.42% | — |
-| gandalf_fixed_source_adaptation | local_actual_execution / native | 94 | 13.43% | 70 | 10.00% | 74.47% | 15 |
+| gandalf_fixed_source_adaptation | local_actual_execution / native | 94 | 13.43% | 85 | 12.14% | 90.43% | 0 |
 | dllens_fixed_source_adaptation | local_actual_execution / first | 573 | 81.86% | 457 | 65.29% | 79.76% | 42 |
-| dllens_fixed_source_adaptation | local_actual_execution / with_feedback | 656 | 93.71% | 531 | 75.86% | 80.95% | 49 |
+| dllens_fixed_source_adaptation | local_actual_execution / with_feedback | 656 | 93.71% | 532 | 76.00% | 81.10% | 49 |
 | mirrorfuzz_fixed_source_adaptation | local_actual_execution / first | 271 | 38.71% | 105 | 15.00% | 38.75% | 33 |
 | mirrorfuzz_fixed_source_adaptation | local_actual_execution / with_feedback | 398 | 56.86% | 166 | 23.71% | 41.71% | 39 |
 
@@ -44,4 +44,6 @@ CRAFT merged 是原始成功加对 210 个失败样例的定向重试，不能�
 
 DLLens 官方发现范围只覆盖 573/700 例。按原始发现范围门禁统计（分母不变），首轮 S=470，反馈后 S=539；上表完整适配还包含范围扩展，不能当作原版能力。
 
-同一范围投影的 agent P：首轮 389，反馈后 454，分母均为 700。
+同一范围投影的 agent P：首轮 389，反馈后 455，分母均为 700。
+
+[2026-12-09 输出口径统一与独立复审](../output_policy_20261209/README.md)：允许已执行的逆布局恢复及受限表示等价；原审核和生成记录保留，新标签逐例可追溯。

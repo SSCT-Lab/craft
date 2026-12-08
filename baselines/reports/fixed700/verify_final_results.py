@@ -11,7 +11,9 @@ from experiments.code.shared.checkpoints import atomic_json, digest, load
 report_dir=ROOT/'baselines/reports/fixed700'
 _,cohort_rows=cohort(); ids={r['case_id'] for r in cohort_rows}
 assert len(ids)==700
-entries,finalized,progress=collect(report_dir/'intent_reviews')
+from baselines.output_policy_review import collect_effective
+entries,finalized,progress=collect_effective('fixed700')
+final_by_id={r['review_id']:r for r in finalized}
 assert len(entries)==1218 and progress['unresolved']==0
 assert all(r['count']==1218 for r in progress['reviewers'].values())
 results={}; case_tables={}
@@ -29,6 +31,12 @@ for method in ['gandalf','dllens','mirrorfuzz']:
   assert 0<=int(row['P_first'])<=int(row.get('S_first') or row['S'])<=1
   assert bool(int(row['P']))==(row['intent_label']=='preserved')
   assert bool(int(row['P_first']))==(row['intent_label_first']=='preserved')
+ for row in rows:
+  for suffix in ['', '_first']:
+   if not int(row.get('S'+suffix) or row['S']): continue
+   audit=final_by_id[row['review_id'+suffix]]
+   assert audit['label']==row['intent_label'+suffix]
+   assert audit['counts_as_preserved']==bool(int(row['P'+suffix]))
  assert not proof['P_pending'] and proof['numeric_diagnostic_is_P'] is False
  for name,expected in proof['files_sha256'].items():assert digest(dest/name)==expected,name
  for name,expected in campaign.get('assets',{}).items():assert digest(Path(name))==expected,name
