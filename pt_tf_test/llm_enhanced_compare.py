@@ -67,11 +67,16 @@ class LLMEnhancedComparator:
         
         # Initialize LLM client (Alibaba Qianwen large model）
         # Read the key from the specified key file first, otherwise use environment variables
-        api_key = self._load_api_key(key_path)
-        self.llm_client = OpenAI(
-            api_key=api_key,
-            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-        )
+        if os.getenv("CRAFT_BASELINE_CONFIG"):
+            from baselines.llm import SDKClient
+            self.llm_client = SDKClient("craft")
+            self.model = self.llm_client.model
+        else:
+            api_key = self._load_api_key(key_path)
+            self.llm_client = OpenAI(
+                api_key=api_key,
+                base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            )
         
         # Load API mapping table
         self.api_mapping = self.load_api_mapping()

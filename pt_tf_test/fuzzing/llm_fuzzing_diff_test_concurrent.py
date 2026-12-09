@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from component.doc.doc_crawler_factory import get_doc_content
-from component.migration.migrate_generate_tests import get_qwen_client
+from baselines.llm import craft_fuzz_client as get_qwen_client
 
 # ==================== constant definition ====================
 DEFAULT_MODEL = "qwen-plus"

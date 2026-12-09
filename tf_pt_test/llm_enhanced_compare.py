@@ -92,11 +92,16 @@ class LLMEnhancedComparator:
         self.stats_lock = Lock()
 
         # Initialize LLM client.
-        api_key = self._load_api_key(key_path)
-        self.llm_client = OpenAI(
-            api_key=api_key,
-            base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-        )
+        if os.getenv("CRAFT_BASELINE_CONFIG"):
+            from baselines.llm import SDKClient
+            self.llm_client = SDKClient("craft")
+            self.model = self.llm_client.model
+        else:
+            api_key = self._load_api_key(key_path)
+            self.llm_client = OpenAI(
+                api_key=api_key,
+                base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
+            )
 
         # Load test cases.
         self.test_cases_data = self._load_test_cases(test_cases_file)
@@ -759,16 +764,16 @@ class LLMEnhancedComparator:
 
         pt_param_str = ",\n".join(pt_param_examples) if pt_param_examples else '    "input": {"shape": [2, 3], "dtype": "float32"}'
 
-                # Doc section.
+        # Doc section.
         doc_section = ""
         if tf_doc or pytorch_doc:
-                        doc_section = "\n## Official API docs reference\n\n"
+            doc_section = "\n## Official API docs reference\n\n"
             if tf_doc:
-                                doc_section += f"### TensorFlow {tf_api} docs\n```\n{tf_doc}\n```\n\n"
+                doc_section += f"### TensorFlow {tf_api} docs\n```\n{tf_doc}\n```\n\n"
             if pytorch_doc:
-                                doc_section += f"### PyTorch {pytorch_api} docs\n```\n{pytorch_doc}\n```\n\n"
+                doc_section += f"### PyTorch {pytorch_api} docs\n```\n{pytorch_doc}\n```\n\n"
 
-                prompt = f"""Analyze the operator test case results in TensorFlow and PyTorch, then repair or mutate (fuzz) the test cases based on the results.
+        prompt = f"""Analyze the operator test case results in TensorFlow and PyTorch, then repair or mutate (fuzz) the test cases based on the results.
 
 ## Test info
 - **TensorFlow API**: {tf_api}
@@ -1107,7 +1112,7 @@ Output strictly the following JSON with no extra text, comments, or markdown:
         if case_results:
             last_op = case_results[-1].get("llm_operation", {}).get("operation", "skip")
             if last_op in ("mutation", "repair"):
-            self._safe_print("  🔄 Executing final LLM case", end="")
+                self._safe_print("  🔄 Executing final LLM case", end="")
                 try:
                     execution_result = self._execute_test_case_sequential(
                         tf_api, pytorch_api, current_tf_test_case, current_pt_test_case
