@@ -289,9 +289,10 @@ def compare():
         for name, result in load(source)['methods'].items():
             if name in seen: continue
             seen.add(name)
-            rows.append({'method': name, 'provenance': 'upstream_historical', 'stage': 'merged_targeted_retries' if name == 'craft_merged' else 'original',
+            rows.append({'method': name, 'provenance': 'upstream_historical_with_human_adjudication' if result.get('human_adjudication') else 'upstream_historical', 'stage': 'merged_targeted_retries' if name == 'craft_merged' else 'original',
                          'N': result['N'], 'S': result['S'], 'S_over_N': result['S_over_N'], 'P': result['P'],
-                         'P_source': 'upstream_historical_labels',
+                         'P_source': 'upstream_labels_with_human_adjudication' if result.get('human_adjudication') else 'upstream_historical_labels',
+                         **({'uncertain': result['intent_labels_among_executable'].get('uncertain', 0)} if result.get('human_adjudication') else {}),
                          'requests': None, 'total_tokens': None, 'source': str(source.relative_to(ROOT)), 'source_sha256': digest(source)})
     for name in ['gandalf', 'dllens', 'mirrorfuzz']:
         source = result_directory(name) / 'summary.json'
@@ -322,7 +323,7 @@ def compare():
               'same_frozen_cohort': True, 'strict_common_total_budget_verified': False,
               'ranking_available': False, 'new_P_reviews_complete': all(review_complete.values()),
               'historical_P_reaudited_under_new_protocol': False,
-              'historical_labels_modified': False}
+              'historical_labels_modified': any(r['P_source'] == 'upstream_labels_with_human_adjudication' for r in rows)}
     report['case_matrix'] = case_matrix(output)
     for row in rows:
         row['P_over_N'] = row['P'] / row['N'] if row.get('P') is not None else None
@@ -334,7 +335,7 @@ def compare():
         writer.writeheader(); writer.writerows(rows)
     text = ['# TF→PT：805 例固定源输入对照', '',
             '新结果来自本机实际调用和执行，历史行从固定的 CRAFT 提交读取。新 baseline 为明确标记的迁移适配。'
-            '新 P 的审核来源单列；未完成项以 — 表示，不填零。独立 agent 审核不是人工金标准，也未重新审核历史 P。', '',
+            '新 P 的审核来源单列；未完成项以 — 表示，不填零。独立 agent 审核不是人工金标准，历史 P 未全量重审；两份 tf.clip_by_value 程序另有人工最终裁决。', '',
             '| 方法 | 来源 / 阶段 | S / 805 | S/N | P | P/N | P/S | uncertain |',
             '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |']
     show = lambda value: '—' if value is None else str(value)
@@ -350,7 +351,7 @@ def compare():
                     f'{show(r.get("requests"))} | {show(r.get("total_tokens"))} | {show(r.get("unknown_usage_requests"))} |')
     text += ['', '首轮和反馈后的 S 分别保留。请求数计客户端发起次数（包括无响应尝试，其是否到达服务端未知），修复行的 token 包括首轮和反馈；匹配/embedding 预处理另记。'
              'Gandalf 不用 LLM。响应未返回的请求仍计入发送数，其 token 无法补算；若各工具 summary.json 的 accounting_unknown=true，表中 token 只是已知下界。历史请求/token 未公开，不能从这张表得出同总预算的排名或显著性结论。', '',
-             'CRAFT merged 是原始成功加对 219 个失败样例的定向重试，不能冒充首轮。其 P 沿用上游标签，本轮未重审。', '',
+             'CRAFT merged 是原始成功加对 219 个失败样例的定向重试，不能冒充首轮。其 P 沿用上游标签，仅 tf.clip_by_value 按用户补充裁决计入 preserved。', '',
              '[方法、假设和复跑命令](../../FIXED805.md)。每工具原始逐例结果、代码和请求由各结果目录的 verification.json 指向。', '']
     if (output / 'failure_analysis.md').exists():
         text += ['[失败分类与执行接口限制](failure_analysis.md) 单列静态门禁拒绝、执行失败和传输中断，避免把适配接口限制误当成已证明的语义错误。', '']
@@ -358,9 +359,9 @@ def compare():
         text += ['[805 例逐例对照 CSV](case_comparison.csv) 按原始 case ID 对齐全部方法，空白 P 表示尚未审核；'
                  '新工具失败样例的 P=0 来自执行失败，并非完成了语义审核。', '']
     if report['new_P_reviews_complete']:
-        text += ['三项新 baseline 的首轮/最终 P 已完成两份独立 agent 审核及必要裁决，'
+        text += ['三项新 baseline 的首轮/最终 P 来自两份独立 agent 审核及后续裁决，'
                  '逐程序证据见各结果目录 intent_review.json。uncertain 不计入 preserved，具体数量另列；'
-                 '同一模型体系的审查错误可能相关，路径也可能暴露方法。历史 P 没有按本轮重审，因此不作混合标签来源的严格排名。', '']
+                 '同一模型体系的审查错误可能相关，路径也可能暴露方法。历史 P 没有按本轮全量重审，因此不作混合标签来源的严格排名。', '']
     replay_path = ROOT / 'baselines/runs/fixed805-20261208/source_replay/summary.json'
     if replay_path.exists():
         replay = load(replay_path)
@@ -371,10 +372,13 @@ def compare():
         text += [f'DLLens 官方发现范围只覆盖 {projection["supported_source_cases"]}/805 例。按原始发现范围门禁统计（分母不变），'
                  f'首轮 S={projection["S_first"]}，反馈后 S={projection["S"]}；上表完整适配还包含范围扩展，不能当作原版能力。', '']
         if 'P' in projection:
-            text += [f'同一范围投影的 agent P：首轮 {projection["P_first"]}，反馈后 {projection["P"]}，分母均为 805。', '']
+            text += [f'同一范围投影的 P：首轮 {projection["P_first"]}，反馈后 {projection["P"]}，分母均为 805。', '']
     if (ROOT / 'baselines/reports/output_policy_20261209/changes.json').exists():
         text += ['[2026-12-09 输出口径统一与独立复审](../output_policy_20261209/README.md)：'
                  '允许已执行的逆布局恢复及受限表示等价；原审核和生成记录保留，新标签逐例可追溯。', '']
+    if any(r.get('P_source') == 'independent_agent_with_human_adjudication' for r in report['rows']):
+        text += ['[2026-12-10 人工最终裁决](../human_adjudication_20261210/README.md)：93 份原 uncertain 程序由用户整体裁决，'
+                 '第 88 例 preserved，其余 changed；逐项技术理由未提供，原判断保留。', '']
     (output / 'comparison.md').write_text('\n'.join(text))
     return report
 

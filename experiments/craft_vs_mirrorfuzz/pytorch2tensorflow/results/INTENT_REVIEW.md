@@ -1,16 +1,10 @@
-# mirrorfuzz 独立 agent 语义审核
+# 意图审核与人工最终裁决
 
-两位独立审查 agent 分别读取同一源/目标证据；结果不是人工金标准。审核输入与输出均保存哈希。
+原两位独立 agent 的逐项判断保留在 previous_review。本轮按用户 2026-12-10 的最终人工判断覆盖待审程序：第 88 例 preserved，其余 changed。用户未提供逐项检查或技术理由，因此 human_adjudication.checklist 为 null，不伪造 pass/fail。
 
 | 阶段 | S | P | P/N | P/S | changed | uncertain |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| first | 271 | 105 | 15.00% | 38.75% | 133 | 33 |
-| final | 398 | 166 | 23.71% | 41.71% | 193 | 39 |
+| first | 271 | 105 | 15.00% | 38.75% | 166 | 0 |
+| final | 398 | 167 | 23.86% | 41.96% | 231 | 0 |
 
-uncertain 表示证据不足，不计入 preserved，也不应解释为已经证明 changed。首轮和反馈后不同程序分别审核；同一程序复用同一审核证据。
-
-`intent_review.json` 包含逐程序的两份判断、必要裁决及证据路径；原始生成活动和 raw summary 未改写。旧 audits.json/review_template.csv 是生成阶段材料，最终标签以 intent_review.json 为准。
-
-两位 agent 属于相同模型体系，错误可能相关；路径可能暴露方法，没有宣称严格盲审。历史 CRAFT 等 P 未按本轮重新审核，不能将混合来源的 P 当作同一人工金标准或直接用于严格优劣排名。
-
-当前标签含 [2026-12-09 输出口径复审](../../../../baselines/reports/output_policy_20261209/README.md)。原协议、原判断和证据包仍保留；本轮新增判断与旧判断通过 previous_review 关联。
+[完整编号、人工声明与数据来源](../../../../baselines/reports/human_adjudication_20261210/README.md)。此裁决为单人整体判断，不等同于新增两份独立逐项审核；历史 CRAFT P 未重新审核。生成程序、执行成功 S、预算及 token 台账不变。

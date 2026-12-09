@@ -163,7 +163,12 @@ def publish():
              '重建：`python -m baselines.output_policy_review --apply`，然后运行两个 fixed*_report（不传 --method）及 directional_report。'
              '原 fixed*_review_finalize 的 --apply 已转到当前有效审核入口，原 collect 仍可读取原版本。', '']
     (DIRECTORY / 'README.md').write_text('\n'.join(rows))
-    return {'reviewed_programs': len(changes), 'changed_labels': sum(r['label'] != r['previous_label'] for r in changes)}
+    result = {'reviewed_programs': len(changes), 'changed_labels': sum(r['label'] != r['previous_label'] for r in changes)}
+    # The human layer is distinct from the archived independent-agent revision.
+    if (ROOT / 'baselines/reports/human_adjudication_20261210/adjudications.json').exists():
+        from .human_adjudication import apply as apply_human
+        result['human_adjudication'] = apply_human()
+    return result
 
 
 if __name__ == '__main__':

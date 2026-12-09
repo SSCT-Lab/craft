@@ -33,7 +33,7 @@ def report() -> dict:
                          'S_first': result.get('S_first', result['S']), 'S': result['S'],
                          'P_first': result['P_first'], 'P': result['P'],
                          'uncertain': result['intent_review_stages']['final']['labels'].get('uncertain', 0),
-                         'P_source': 'independent_agent', 'usage': usage,
+                         'P_source': result['intent_review_kind'], 'usage': usage,
                          'source': path.relative_to(ROOT).as_posix(), 'source_sha256': digest(path)})
             if result.get('harness_correction'):
                 correction = result['harness_correction']
@@ -85,13 +85,17 @@ def report() -> dict:
     for r in rows:
         label = 'PT→TF' if r['direction'] == 'pytorch2tensorflow' else 'TF→PT'
         lines.append(f'| {label} | {r["method"]} | {r["N"]} | {r["S_first"]}/{r["P_first"]} | {r["S"]}/{r["P"]} | {r["uncertain"]} |')
-    lines += ['', 'P 为两位独立 agent 审核及必要裁决后的 preserved 数量，不是人工金标准。uncertain 不计入 P，也不视为已经证明 changed。各方向保留完整分母；原生 Gandalf 只有一次执行，不使用 LLM。', '',
+    lines += ['', 'P 来自已归档的两位独立 agent 审核及后续裁决；后续人工裁决的来源另行记录。uncertain 不计入 P，也不视为已经证明 changed。各方向保留完整分母；原生 Gandalf 只有一次执行，不使用 LLM。', '',
               '三项均为固定源迁移适配，非完整原始 fuzzing/DQN 复现。两方向的源 API 范围、反馈条件和执行接口存在已披露差异；TF→PT v3 修正检查器错误并按完整请求哈希复用响应。历史 CRAFT P 和用量来源不同，不作严格等预算排名。', '',
               '[PT→TF 历史与新增对照](../fixed700/comparison.md) · [TF→PT 历史与新增对照](../fixed805/comparison.md)', '']
     if (ROOT / 'baselines/reports/output_policy_20261209/changes.json').exists():
         lines += ['[当前输出口径与50份独立复审](../output_policy_20261209/README.md)：'
                   '新判断保留原记录，S、生成预算和token台账不变。', '']
     (output / 'README.md').write_text('\n'.join(lines))
+    if any(r['P_source'] == 'independent_agent_with_human_adjudication' for r in rows):
+        with (output / 'README.md').open('a') as stream:
+            stream.write('\n[2026-12-10 人工最终裁决](../human_adjudication_20261210/README.md)：93 份原 uncertain 程序中，'
+                         '第 88 例 preserved，其余 92 例 changed；单人整体裁决，未提供逐项技术理由，原 agent 判断保留。\n')
     usage_dir = ROOT / 'baselines/reports/task_usage/2026-12-08'
     usage_dir.mkdir(parents=True, exist_ok=True)
     atomic_json(usage_dir / 'usage.json', value)

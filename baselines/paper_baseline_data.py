@@ -55,11 +55,34 @@ def export():
                                     'uncertain': sum(r['intent_label' + suffix] == 'uncertain' for r in eligible)}
                 stages['original_scope_projection'] = scope
             metrics[direction][method] = stages
+    human = ROOT / 'baselines/reports/human_adjudication_20261210/adjudications.json'
+    human_applied = human.exists() and all(
+        load(ROOT / path).get('human_adjudication', {}).get('adjudication_id') == 'human_uncertain_20261210'
+        for path in sources if path.endswith('/summary.json') and 'craft_vs_gandalf' not in path)
+    if human_applied:
+        sources[str(human.relative_to(ROOT))] = digest(human)
+    historical = ROOT / 'baselines/reports/human_adjudication_20261210/historical_adjudications.json'
+    historical_metrics = {}
+    if historical.exists():
+        sources[str(historical.relative_to(ROOT))] = digest(historical)
+        for name in ['crossprobe', 'tensorscope', 'xamt']:
+            dest = ROOT / f'experiments/craft_vs_{name}/tensorflow2pytorch/results'
+            for filename in ['summary.json', 'case_results.csv', 'human_adjudication.json']:
+                sources[str((dest / filename).relative_to(ROOT))] = digest(dest / filename)
+            for name, values in load(dest / 'summary.json')['methods'].items():
+                if values.get('human_adjudication'):
+                    historical_metrics[name] = values
     result = {'output_policy_id': 'craft_observable_output_v2_20261209', 'metrics': metrics,
-              'source_sha256': sources, 'historical_CRAFT_labels_reaudited': False,
-              'reviewer_kind': 'independent_agent', 'strict_equal_budget_comparison': False,
+              'source_sha256': sources, 'historical_CRAFT_labels_reaudited': bool(historical_metrics),
+              'historical_CRAFT_labels_fully_reaudited': False,
+              'historical_CRAFT_programs_human_adjudicated': int(bool(historical_metrics)),
+              'reviewer_kind': 'independent_agent_with_human_adjudication' if human_applied else 'independent_agent',
+              'human_adjudication_id': 'human_uncertain_20261210' if human_applied else None,
+              'historical_human_adjudication_metrics': historical_metrics,
+              'strict_equal_budget_comparison': False,
               'baseline_API_usage': load(ROOT / 'baselines/reports/directional_comparison/comparison.json')['known_usage_lower_bound']}
-    atomic_json(ROOT / 'baselines/reports/output_policy_20261209/paper_data.json', result)
+    output = human.parent if human_applied else ROOT / 'baselines/reports/output_policy_20261209'
+    atomic_json(output / 'paper_data.json', result)
     return result
 
 
