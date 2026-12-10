@@ -1,146 +1,66 @@
-# Craft: Cross-Framework Repair-Assisted Fuzzing for Testing Equivalent Deep Learning Operators
+# CRAFT — data for the current TSE manuscript
 
-## Project Overview
+This branch contains the experiment data selected for manuscript commit
+`466846b521ee68640fbee3c6acfefa6950985e74` (2026-12-10).
+The source repository snapshot is
+`7f5c2d46a70d9ff96d1ce4cb2f49e18bd935662f`.
+It is a data-only branch, with a small offline verification utility.
 
-Craft is a research-oriented, automated system for evaluating API compatibility across major deep learning frameworks. Craft is designed for directional, operator-level differential testing and supports reproducible analysis of behavioral divergence.
+| Paper table | Data | Supporting records |
+| --- | --- | --- |
+| I — candidate validation | [CSV](tables/01_candidate_validation.csv) | Manuscript-reported counts: 37 candidates, 30 retained |
+| II — bug summary | [CSV](tables/02_bug_summary.csv) | 30 manuscript classifications and maintainer statuses |
+| III — traditional converters | [CSV](tables/03_traditional_conversion.csv) | Matching [TF→PT and TF→PD run records](conversion/) |
+| IV — fixed-source migration | [CSV](tables/04_fixed_source_migration.csv) | [12,040 method/case records](migration/index.json), [1,505 frozen source cases](sources/) |
+| V — generation cost | [CSV](tables/05_generation_cost.csv) | [Selected usage totals and provenance](cost/selected_usage.json) |
+| VI — repair and fuzzing | [CSV](tables/06_repair_fuzzing.csv) | [Matching execution summaries and available details](repair/index.json) |
+| VII — no-repair ablation | [CSV](tables/07_no_repair_ablation.csv) | Derived from the same attempts as Table VI |
 
-The current implementation of Craft focuses on four framework ecosystems: PyTorch, TensorFlow, PaddlePaddle, and MindSpore.
+## Included results
 
-## Core Features
+- Table IV retains exactly eight methods in each direction. CRAFT uses the
+  completed campaign. DLLens and MirrorFuzz use the **first candidate**, as
+  checked by the authors. CrossProbe-Flash and CrossProbe-BERT remain separate.
+- `E` is target executability, corresponding to `S` in the archived records.
+  `P` is the resolved intent-preservation label; it is not inferred from
+  numerical agreement. Latest applicable human adjudications are included in
+  the exported labels. Available selected-target review records are under
+  each direction's `reviews/` directory.
+- The 700 PT→TF and 805 TF→PT cohorts retain their original case IDs and frozen
+  fixture archives. Each case is counted once per method. The target archives
+  contain the 1,650 executable DLLens/MirrorFuzz first-candidate programs and
+  their available execution evidence; no feedback targets are included.
+- Tables VI and VII satisfy `N = F0 + S0`, `S_NR = S0`, and
+  `S_R = S0 + R1 + R2 + R3` for every direction. Their total is 5,263 attempts,
+  with 2,752 successes before repair and 4,536 after repair (gain: 33.90 pp).
+  `F0` corresponds to the archived `effective_failed_total`; tf2pt and tf2pd
+  combine the explicitly listed batches. The execution summaries are followed
+  by the author-confirmed manual semantic cross-check.
 
-### 1. API Mapping Extraction and Validation
-- LLM-assisted extraction of cross-framework API correspondences
-- Mapping validation with confidence-aware filtering
-- Documentation-grounded verification for unsupported or partially aligned APIs
+## Record availability
 
-### 2. Directional Differential Operator Testing
-- Execution and comparison of semantically matched operators under unified test cases
-- Automatic test-case repair and mutation via LLM-based enhancement pipelines
-- Standardized result logging for downstream statistical analysis
+[Coverage](provenance/coverage.csv) distinguishes archived evidence from
+manuscript transcriptions. The matching per-report issue/reproduction index
+for Table II, per-candidate audit records for Table I, PT→TF/PT→PD converter
+run records for Table III, and request-level ledgers for the CRAFT/CrossProbe
+cost rows were not located in the inspected repositories. Their manuscript
+values are preserved as reported aggregates, without substituting older
+incompatible runs or inventing case-level evidence. Some repair directions
+have only aggregate records. A source fixture plus a result label is not a
+complete rerunnable implementation of every method.
 
-The experimental matrix is organized into 12 directional test suites:
-- `ms_pd_test_1`, `ms_tf_test_1`, `ms_pt_test`
-- `pd_ms_test_1`, `pd_pt_test`, `pd_tf_test_1`
-- `pt_ms_test`, `pt_pd_test`, `pt_tf_test`
-- `tf_ms_test_1`, `tf_pd_test_1`, `tf_pt_test`
+The branch snapshot excludes old CRAFT checkpoints, DLLens/MirrorFuzz feedback
+results, the separate 45-task native-component study, MindSpore experiments,
+obsolete analyses, implementation code, model caches, and working notes.
+Earlier repository history remains accessible in the parent commits.
 
-### 3. Documentation Crawling and Migration-Oriented Analysis
-- Automated crawling of official framework documentation
-- Cached document processing for scalable analysis
-- LLM-supported diagnosis for migration and compatibility issues
+## Offline verification
 
-## Project Structure
-
-```
-├── component/              # Core components
-│   ├── data/              # API mapping data and processing scripts
-│   ├── doc/               # Documentation crawling and analysis modules
-│   ├── matching/          # API matching modules
-│   └── migration/         # Migration assistance modules
-├── ms_pd_test_1/          # MindSpore -> PaddlePaddle differential tests
-├── ms_tf_test_1/          # MindSpore -> TensorFlow differential tests
-├── ms_pt_test/            # MindSpore -> PyTorch differential tests
-├── pd_ms_test_1/          # PaddlePaddle -> MindSpore differential tests
-├── pd_pt_test/            # PaddlePaddle -> PyTorch differential tests
-├── pd_tf_test_1/          # PaddlePaddle -> TensorFlow differential tests
-├── pt_ms_test/            # PyTorch -> MindSpore differential tests
-├── pt_pd_test/            # PyTorch -> PaddlePaddle differential tests
-├── pt_tf_test/            # PyTorch -> TensorFlow differential tests
-├── tf_ms_test_1/          # TensorFlow -> MindSpore differential tests
-├── tf_pd_test_1/          # TensorFlow -> PaddlePaddle differential tests
-├── tf_pt_test/            # TensorFlow -> PyTorch differential tests
-├── api_mapping_old/       # Historical API mapping tables (CSV)
-└── data/                  # Documentation cache and auxiliary datasets
-```
-
-## Quick Start
-
-### Requirements
-- Python 3.8+
-- MongoDB (for test-case storage)
-- Framework dependencies installed as required by the selected directional suite
-
-### Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### Basic Usage
-
-1. **Extract API Mappings (Example: PyTorch -> TensorFlow)**
-```bash
-python component/data/extract_tf_api_mapping.py -i api_mappings.csv
-```
-
-2. **Validate API Mappings (Example: PyTorch -> TensorFlow)**
-```bash
-python component/data/validate_tf_api_mapping.py
-```
-
-3. **Run Directional Differential Tests (LLM-Enhanced)**
-```bash
-# MindSpore as source framework
-python ms_pd_test_1/llm_enhanced_compare.py
-python ms_tf_test_1/llm_enhanced_compare.py
-python ms_pt_test/llm_enhanced_compare.py
-
-# PaddlePaddle as source framework
-python pd_ms_test_1/llm_enhanced_compare.py
-python pd_pt_test/llm_enhanced_compare.py
-python pd_tf_test_1/llm_enhanced_compare.py
-
-# PyTorch as source framework
-python pt_ms_test/llm_enhanced_compare.py
-python pt_pd_test/llm_enhanced_compare.py
-python pt_tf_test/llm_enhanced_compare.py
-
-# TensorFlow as source framework
-python tf_ms_test_1/llm_enhanced_compare.py
-python tf_pd_test_1/llm_enhanced_compare.py
-python tf_pt_test/llm_enhanced_compare.py
-```
-
-4. **Analyze Test Results**
-```bash
-# Error-level analysis (example)
-python pt_tf_test/analyze_errors.py
-
-# Sample-based statistical analysis (example)
-python ms_pd_test_1/analyze_results_with_samples.py
-```
-
-## Key Highlights
-
-- ✅ **Research-Grade Automation**: End-to-end differential testing from mapping to analysis
-- ✅ **Methodological Consistency**: Directional test suites with comparable execution and logging patterns
-- ✅ **LLM-Augmented Robustness**: Automated repair and mutation of test cases to improve executable coverage
-- ✅ **Evidence-Centered Reporting**: Structured outputs for failure attribution and cross-framework divergence analysis
-- ✅ **Extensible Design**: Modular directory layout for incorporating additional framework pairs
-
-## Tech Stack
-
-- **Deep Learning Frameworks**: PyTorch, TensorFlow, PaddlePaddle, MindSpore
-- **Database**: MongoDB
-- **LLM Service**: Alibaba Cloud DashScope (Qwen series)
-- **Documentation Processing**: BeautifulSoup, Requests
-- **Data Analysis**: Pandas, NumPy
-
-## Testing Baselines
-
-The [baseline reproduction integration](baselines/README.md) tracks pinned DLLens,
-Gandalf, and MirrorFuzz artifacts, server configuration, import probes, and
-evidence-aware evaluation. Run `python3 -m baselines doctor` to inspect blockers
-and `python3 -m baselines report` to refresh the
-[comparison report](baselines/reports/comparison.md). The separate
-[700-case PyTorch → TensorFlow experiment](baselines/FIXED700.md) uses the newly
-published frozen source dataset; its [execution and agent-review results](baselines/reports/fixed700/comparison.md)
-identify local adaptations, first attempts, feedback, and uncertain judgments.
-Full original fuzzing still has source/data gaps. Historical results remain
-separate, and equal total cost is not inferred from a shared model or case set.
-
-Locally implemented paper components and the MirrorFuzz cache pipeline are
-documented separately in [implementation differences](baselines/REIMPLEMENTATION.md).
-
-## Contributing
-
-Issues and Pull Requests are welcome.
+Run `python3 verify.py` from this directory (Python standard library only).
+It checks file and archive-member hashes, cohort membership, per-case E/P
+totals, selected review labels, repair and ablation arithmetic, converter
+records, and table totals. No framework installation or paid API call is used.
+See [sources](provenance/sources.json) for original paths, revisions, hashes,
+and selection rules, and [paper metadata](provenance/paper.json) for the exact
+manuscript snapshot. `provenance/paper_tables.tex` preserves only the seven
+active table definitions.
