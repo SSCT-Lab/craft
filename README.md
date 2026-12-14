@@ -109,6 +109,17 @@ python pt_tf_test/analyze_errors.py
 python ms_pd_test_1/analyze_results_with_samples.py
 ```
 
+### Screen saved fuzzing alerts
+
+Run the [offline filter](component/filter_fuzzing_candidates.py) from the repository
+root to check the PyTorch → PaddlePaddle and PyTorch → TensorFlow logs against
+their saved reports. Each suite gets a list of candidates for manual review and
+a record of every filtering decision. Retained alerts still require verification.
+
+```bash
+python3 component/filter_fuzzing_candidates.py --output-root outputs/triage
+```
+
 ## Key Highlights
 
 - ✅ **Research-Grade Automation**: End-to-end differential testing from mapping to analysis
