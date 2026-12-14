@@ -6,6 +6,14 @@ Craft is a research-oriented, automated system for evaluating API compatibility 
 
 The current implementation of Craft focuses on four framework ecosystems: PyTorch, TensorFlow, PaddlePaddle, and MindSpore.
 
+## TSE experiment data
+
+The [December 10, 2026 manuscript snapshot](paper-data/README.md) includes
+[seven result tables](paper-data/tables/), supporting records, and a
+[summary of available evidence](paper-data/provenance/coverage.csv). Run
+`python3 paper-data/verify.py` from the repository root with Python 3.9+
+to check the archived files and table totals offline.
+
 ## Core Features
 
 ### 1. API Mapping Extraction and Validation
