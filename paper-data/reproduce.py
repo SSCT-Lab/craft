@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parent
 
 
 def bug_rows(root):
-    """Table II contains manual classifications, transcribed without inferring IDs."""
     text = (root / "provenance/paper_tables.tex").read_text(encoding="utf-8")
     table = text.split(r"\label{tab:bug-summary}", 1)[1].split(r"\bottomrule", 1)[0]
     fields = ("paper_id", "framework", "root_cause", "failure_symptom", "module", "status")

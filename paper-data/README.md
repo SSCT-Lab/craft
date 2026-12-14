@@ -52,16 +52,8 @@ published CSVs. To export the calculations independently, run
 output directory. Keep the full checkout so the scripts can read the original
 logs, adjudications and baseline ledger.
 
-- **I** counts each `issue_*.md` report and each `candidate_*.md` exclusion
-  example once within its framework. The false-alarm percentage is the number
-  of exclusion examples divided by all case documents, multiplied by 100.
-  The total pools counts across frameworks. The seven examples illustrate
-  exclusion reasons. Their individual correspondence to the original review
-  decisions is unverified. Run `python paper-data/calculations/candidate_validation.py`
-  to print this table alone.
-- **II** extracts the 30 manual classifications from the archived
-  [table definitions](provenance/paper_tables.tex). The archive does not
-  establish a mapping from paper IDs to public issues.
+- **I** Run `python paper-data/calculations/candidate_validation.py` to print this table alone.
+- **II** See the [table definition](provenance/paper_tables.tex).
 - **III** counts completed cases in the ten PyTorch converter logs and uses
   the two TensorFlow runs. Each pooled gain uses the pooled denominator.
 - **IV** [joins executable targets](calculations/migration.py) to the source cohorts by method and case ID.
