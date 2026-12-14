@@ -7,7 +7,7 @@ The source repository snapshot is
 
 | Paper table | Data | Supporting records |
 | --- | --- | --- |
-| I — candidate validation | [CSV](tables/01_candidate_validation.csv) | Manuscript-reported counts: 37 candidates, 30 retained |
+| I — candidate validation | [CSV](tables/01_candidate_validation.csv) | [Case documents](../experiments/candidate_validation/) and [calculation](calculations/candidate_validation.py) |
 | II — bug summary | [CSV](tables/02_bug_summary.csv) | 30 manuscript classifications and maintainer statuses |
 | III — traditional converters | [CSV](tables/03_traditional_conversion.csv) | [TensorFlow records](conversion/) and [PyTorch batches](calculations/execution.py) |
 | IV — fixed-source migration | [CSV](tables/04_fixed_source_migration.csv) | [12,040 method/case records](migration/index.json), [1,505 frozen source cases](sources/) |
@@ -46,18 +46,25 @@ python paper-data/reproduce.py
 python paper-data/verify.py
 ```
 
-[reproduce.py](reproduce.py) compares Tables II-VII byte for byte with the
+[reproduce.py](reproduce.py) compares Tables I-VII byte for byte with the
 published CSVs. To export the calculations independently, run
 `python paper-data/reproduce.py --output-dir outputs/tables` with a fresh
 output directory. Keep the full checkout so the scripts can read the original
 logs, adjudications and baseline ledger.
 
+- **I** counts each `issue_*.md` report and each `candidate_*.md` exclusion
+  example once within its framework. The false-alarm percentage is the number
+  of exclusion examples divided by all case documents, multiplied by 100.
+  The total pools counts across frameworks. The seven examples illustrate
+  exclusion reasons. Their individual correspondence to the original review
+  decisions is unverified. Run `python paper-data/calculations/candidate_validation.py`
+  to print this table alone.
 - **II** extracts the 30 manual classifications from the archived
   [table definitions](provenance/paper_tables.tex). The archive does not
   establish a mapping from paper IDs to public issues.
 - **III** counts completed cases in the ten PyTorch converter logs and uses
   the two TensorFlow runs. Each pooled gain uses the pooled denominator.
-- **IV** joins executable targets to the source cohorts by method and case ID.
+- **IV** [joins executable targets](calculations/migration.py) to the source cohorts by method and case ID.
   [Execution reviews](migration/execution_reviews.csv) contain historical
   audit labels and target SHA-256 digests for CRAFT, both CrossProbe variants,
   TensorScope and XAMT. TensorFlow-source digests use LF line endings.
@@ -65,15 +72,16 @@ logs, adjudications and baseline ledger.
   [final decisions](../experiments/craft_vs_crossprobe/tensorflow2pytorch/results/human_adjudication.json)
   before counting preserved intent. The remaining methods use their selected
   first-candidate or native reviews.
-- **V** counts each row of [request usage](cost/request_usage.csv) once,
+- **V** [counts each row](calculations/migration.py) of [request usage](cost/request_usage.csv) once,
   including retries and failures. Identical usage values can represent distinct
   dispatches. Blank token fields mean no usage receipt. DLLens and MirrorFuzz
   use formal first-candidate dispatches in the [baseline ledger](../baselines/reports/task_usage/2026-12-09-audit/request_ledger.json).
   Token totals cover known usage only. The three local adaptations make no
   generative requests.
-- **VI and VII** share [execution batches](repair/index.json). The calculation
-  checks the PT-to-PD counts against the [operator logs](../pt_pd_test/pt_pd_log_1/)
-  and pools counts before calculating rates. Execution records alone cannot
+- **VI and VII** share [execution batches](repair/index.json). The
+  [calculation](calculations/repair.py) checks the PT-to-PD counts against
+  the [operator logs](../pt_pd_test/pt_pd_log_1/) and pools counts before
+  calculating rates. Execution records alone cannot
   establish semantic validity.
 
 See [coverage](provenance/coverage.csv) for the scope of the evidence.
