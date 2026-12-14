@@ -1,18 +1,17 @@
 # CRAFT — data for the current TSE manuscript
 
-This branch contains the experiment data selected for manuscript commit
+This directory contains the experiment data selected for manuscript commit
 `466846b521ee68640fbee3c6acfefa6950985e74` (2026-12-10).
 The source repository snapshot is
 `7f5c2d46a70d9ff96d1ce4cb2f49e18bd935662f`.
-It is a data-only branch, with a small offline verification utility.
 
 | Paper table | Data | Supporting records |
 | --- | --- | --- |
 | I — candidate validation | [CSV](tables/01_candidate_validation.csv) | Manuscript-reported counts: 37 candidates, 30 retained |
 | II — bug summary | [CSV](tables/02_bug_summary.csv) | 30 manuscript classifications and maintainer statuses |
-| III — traditional converters | [CSV](tables/03_traditional_conversion.csv) | Matching [TF→PT and TF→PD run records](conversion/) |
+| III — traditional converters | [CSV](tables/03_traditional_conversion.csv) | [TensorFlow records](conversion/) and [PyTorch batches](calculations/execution.py) |
 | IV — fixed-source migration | [CSV](tables/04_fixed_source_migration.csv) | [12,040 method/case records](migration/index.json), [1,505 frozen source cases](sources/) |
-| V — generation cost | [CSV](tables/05_generation_cost.csv) | [Selected usage totals and provenance](cost/selected_usage.json) |
+| V — generation cost | [CSV](tables/05_generation_cost.csv) | [Request usage](cost/request_usage.csv) and [stage selections](cost/selected_usage.json) |
 | VI — repair and fuzzing | [CSV](tables/06_repair_fuzzing.csv) | [Matching execution summaries and available details](repair/index.json) |
 | VII — no-repair ablation | [CSV](tables/07_no_repair_ablation.csv) | Derived from the same attempts as Table VI |
 
@@ -37,22 +36,47 @@ It is a data-only branch, with a small offline verification utility.
   combine the explicitly listed batches. The execution summaries are followed
   by the author-confirmed manual semantic cross-check.
 
-## Record availability
+## Reproducing the tables
 
-[Coverage](provenance/coverage.csv) distinguishes archived evidence from
-manuscript transcriptions. The matching per-report issue/reproduction index
-for Table II, per-candidate audit records for Table I, PT→TF/PT→PD converter
-run records for Table III, and request-level ledgers for the CRAFT/CrossProbe
-cost rows were not located in the inspected repositories. Their manuscript
-values are preserved as reported aggregates, without substituting older
-incompatible runs or inventing case-level evidence. Some repair directions
-have only aggregate records. A source fixture plus a result label is not a
-complete rerunnable implementation of every method.
+Run these commands in the repository root with Python 3.9 or later. Both
+commands use the standard library and read the archived records offline.
 
-The branch snapshot excludes old CRAFT checkpoints, DLLens/MirrorFuzz feedback
-results, the separate 45-task native-component study, MindSpore experiments,
-obsolete analyses, implementation code, model caches, and working notes.
-Earlier repository history remains accessible in the parent commits.
+```sh
+python paper-data/reproduce.py
+python paper-data/verify.py
+```
+
+[reproduce.py](reproduce.py) compares Tables II-VII byte for byte with the
+published CSVs. To export the calculations independently, run
+`python paper-data/reproduce.py --output-dir outputs/tables` with a fresh
+output directory. Keep the full checkout so the scripts can read the original
+logs, adjudications and baseline ledger.
+
+- **II** extracts the 30 manual classifications from the archived
+  [table definitions](provenance/paper_tables.tex). The archive does not
+  establish a mapping from paper IDs to public issues.
+- **III** counts completed cases in the ten PyTorch converter logs and uses
+  the two TensorFlow runs. Each pooled gain uses the pooled denominator.
+- **IV** joins executable targets to the source cohorts by method and case ID.
+  [Execution reviews](migration/execution_reviews.csv) contain historical
+  audit labels and target SHA-256 digests for CRAFT, both CrossProbe variants,
+  TensorScope and XAMT. TensorFlow-source digests use LF line endings.
+  PyTorch-source digests use the recorded bytes. The calculation applies the
+  [final decisions](../experiments/craft_vs_crossprobe/tensorflow2pytorch/results/human_adjudication.json)
+  before counting preserved intent. The remaining methods use their selected
+  first-candidate or native reviews.
+- **V** counts each row of [request usage](cost/request_usage.csv) once,
+  including retries and failures. Identical usage values can represent distinct
+  dispatches. Blank token fields mean no usage receipt. DLLens and MirrorFuzz
+  use formal first-candidate dispatches in the [baseline ledger](../baselines/reports/task_usage/2026-12-09-audit/request_ledger.json).
+  Token totals cover known usage only. The three local adaptations make no
+  generative requests.
+- **VI and VII** share [execution batches](repair/index.json). The calculation
+  checks the PT-to-PD counts against the [operator logs](../pt_pd_test/pt_pd_log_1/)
+  and pools counts before calculating rates. Execution records alone cannot
+  establish semantic validity.
+
+See [coverage](provenance/coverage.csv) for the scope of the evidence.
 
 ## Offline verification
 

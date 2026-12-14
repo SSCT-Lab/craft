@@ -12,11 +12,11 @@ ROOT = Path(__file__).resolve().parent
 
 
 def read_json(path):
-    return json.loads((ROOT / path).read_text())
+    return json.loads((ROOT / path).read_text(encoding='utf-8'))
 
 
 def read_csv(path):
-    with (ROOT / path).open(newline='') as stream:
+    with (ROOT / path).open(encoding='utf-8', newline='') as stream:
         return list(csv.DictReader(stream))
 
 
@@ -32,11 +32,11 @@ def check(condition, message):
 def main():
     # The inventory is exact: a file added without updating the inventory fails.
     checksums = {}
-    for line in (ROOT / 'CHECKSUMS.sha256').read_text().splitlines():
+    for line in (ROOT / 'CHECKSUMS.sha256').read_text(encoding='utf-8').splitlines():
         expected, path = line.split('  ', 1)
         checksums[path] = expected
         check(digest((ROOT / path).read_bytes()) == expected, f'Hash mismatch: {path}')
-    actual = {str(p.relative_to(ROOT)) for p in ROOT.rglob('*')
+    actual = {p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*')
               if p.is_file() and p.name not in {'.git', 'CHECKSUMS.sha256'}
               and '.git' not in p.relative_to(ROOT).parts
               and '__pycache__' not in p.parts and p.suffix != '.pyc'}
@@ -78,7 +78,7 @@ def main():
     source_members = 0
     for direction, n in [('pytorch2tensorflow', 700), ('tensorflow2pytorch', 805)]:
         base = ROOT / 'sources' / direction
-        rows = [json.loads(s) for s in (base / 'cases.jsonl').read_text().splitlines()]
+        rows = [json.loads(s) for s in (base / 'cases.jsonl').read_text(encoding='utf-8').splitlines()]
         source_ids[direction] = {x['case_id'] for x in rows}
         check(len(rows) == len(source_ids[direction]) == n, f'Source cohort: {direction}')
         archives = {x['fixture']['archive']: {} for x in rows}
@@ -124,7 +124,7 @@ def main():
 
     target_members = target_programs = 0
     for manifest in (ROOT / 'migration').glob('*/targets/*_manifest.json'):
-        rows = json.loads(manifest.read_text())
+        rows = json.loads(manifest.read_text(encoding='utf-8'))
         by_archive = {}
         for row in rows:
             check('/attempt_1/' in row['source_path'], f'Unexpected non-first target: {row["source_path"]}')
